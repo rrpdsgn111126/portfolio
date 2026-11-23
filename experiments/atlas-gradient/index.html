@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('is-embed')</script>
   <meta name="color-scheme" content="dark">
   <title>Atlas — анимация фотофона · тест</title>
   <style>
@@ -136,6 +137,13 @@
       .stage { grid-row: 2; }
       .phone { width: min(375px, 100%); }
     }
+    /* Embedded in the Atlas case: show only the full-bleed 375:812 screen. */
+    html.is-embed,html.is-embed body {width:100%;height:100%;min-height:0;overflow:hidden;background:transparent}
+    html.is-embed .layout {display:block;width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:0}
+    html.is-embed .info {display:none}
+    html.is-embed .stage {display:block;width:100%;height:100%}
+    html.is-embed .phone {width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none}
+    html.is-embed .overlay-status,html.is-embed .overlay-navbar {width:100%}
     @media (prefers-reduced-motion: reduce) {
       .background-animated { animation: none !important; opacity: 0; }
       .background-base { opacity: 1; }

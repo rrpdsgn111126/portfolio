@@ -151,7 +151,7 @@ button { font: inherit; }
 .screen-actions.is-final .button-next { flex-basis: 100%; }
 body.is-embed { background: transparent; }
 body.is-embed .demo-stage { min-height: 100dvh; padding: 0; }
-body.is-embed .phone { box-shadow: none; }
+body.is-embed .phone { box-shadow: none; border-radius: 0; }
 @media (prefers-reduced-motion: reduce) {
   .slides-track { transition: none !important; }
   .slide.is-entering .copy, .slide.is-entering .artwork {
