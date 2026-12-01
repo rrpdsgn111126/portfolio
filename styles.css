@@ -682,3 +682,30 @@ h1{text-transform:lowercase}
     transform:none;
   }
 }
+
+/* Mobile Finam page examples: single horizontal swipe gallery with Atlas-style
+   next-slide peek. Preserve the approved three-row desktop grid and image shadows. */
+@media(max-width:767px){
+  #examples-media #examples-stack{
+    display:flex;flex-direction:row;align-items:flex-start;flex-wrap:nowrap;
+    width:100%;box-sizing:border-box;margin-inline:0;
+    padding:20px calc(100% - 72vw - var(--pad)) 20px var(--pad);
+    gap:4vw;overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;scroll-padding-inline-start:var(--pad);
+    scroll-behavior:smooth;overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    height:var(--examples-active-height,auto);
+    transition:height 350ms ease-in-out;
+  }
+  #examples-media #examples-stack::-webkit-scrollbar{display:none}
+  #examples-media #examples-stack:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+  #examples-media .page-previews{display:contents}
+  #examples-media .page-shot{
+    flex:0 0 72vw;width:72vw;min-width:0;max-width:none;
+    scroll-snap-align:start;scroll-snap-stop:always;
+  }
+}
+@media(max-width:767px) and (prefers-reduced-motion:reduce){
+  #examples-media #examples-stack{scroll-behavior:auto;transition:none}
+}
