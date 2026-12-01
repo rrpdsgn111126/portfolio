@@ -178,6 +178,15 @@ jobs:
                   debug_errors=[]
                   debug.on('pageerror',lambda error:debug_errors.append(str(error)))
                   debug.goto('http://127.0.0.1:4173/?debug=blocks',wait_until='networkidle',timeout=30000)
+                  # Compare the same decoded-image state in normal and debug mode.
+                  # Width/height attributes also reserve image space before lazy loading.
+                  before_height={e.get_attribute('id'):e.bounding_box()['height'] for e in debug.locator('.home-project').all()}
+                  debug.locator('.home-project__shot').evaluate_all("(imgs)=>imgs.forEach(img=>img.loading='eager')")
+                  debug.wait_for_function("() => [...document.querySelectorAll('.home-project__shot')].every(x=>x.complete && x.naturalWidth>0)",timeout=25000)
+                  if width<=767:
+                      for e in debug.locator('.home-project').all():
+                          actual=e.bounding_box()['height']
+                          assert abs(actual-before_height[e.get_attribute('id')])<2,(width,'lazy image shifts card height',e.get_attribute('id'),actual,before_height)
                   assert debug.locator('#block-debug-overlay').count()==1,('missing inspector',width)
                   assert debug.locator('#block-debug-overlay .block-debug-label').count()==46,('wrong block labels',width)
                   for selector in ('#home-intro','#home-title','#home-description','#home-work',
