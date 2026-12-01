@@ -9,19 +9,22 @@
       .filter(element=>!element.childElementCount&&element.textContent.trim())
       .map(element=>({element,source:element.textContent}))
   }));
-  let observer=null,resizeTimer=0,initialized=false;
+  let observer=null,textObserver=null,mediaObserver=null,resizeTimer=0,initialized=false;
   const listening=new WeakSet();
 
   function restore(){
     observer?.disconnect();observer=null;
+    textObserver?.disconnect();textObserver=null;
+    mediaObserver?.disconnect();mediaObserver=null;
     document.documentElement.classList.remove('home-motion');
     for(const {card,texts} of records){
       card.classList.remove('is-visible');
       for(const {element,source} of texts){
         element.replaceChildren(document.createTextNode(source));
-        element.classList.remove('text-reveal-ready');
+        element.classList.remove('text-reveal-ready','text-reveal-visible');
       }
       card.querySelectorAll('.home-project__shot').forEach(image=>image.classList.remove('home-shot-visible'));
+      card.querySelector('.home-tags')?.classList.remove('home-tags-visible');
     }
     initialized=false;
   }
@@ -66,13 +69,14 @@
   function reveal(card){
     if(card.classList.contains('is-visible'))return;
     card.classList.add('is-visible');
-    card.querySelectorAll('.home-project__shot').forEach(showImage);
     observer?.unobserve(card);
   }
 
   function prepare(){
     if(motion.matches){restore();return;}
     observer?.disconnect();
+    textObserver?.disconnect();
+    mediaObserver?.disconnect();
     document.documentElement.classList.remove('home-motion');
     for(const {texts} of records){
       let order=0;
@@ -87,7 +91,35 @@
         if(entry.isIntersecting&&entry.intersectionRatio>=0.18)reveal(entry.target);
       }
     },{threshold:[0,0.18]});
+    // Finam observes each text block independently, rather than starting all
+    // text when the top of a tall mobile project card first enters the viewport.
+    textObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting||entry.intersectionRatio<0.05)continue;
+        entry.target.classList.add('text-reveal-visible');
+        textObserver?.unobserve(entry.target);
+      }
+    },{rootMargin:'0px 0px -12% 0px',threshold:0.05});
+    mediaObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting||entry.intersectionRatio<0.18)continue;
+        if(entry.target.matches('.home-project__shot'))showImage(entry.target);
+        else if(entry.target.matches('.home-tags'))entry.target.classList.add('home-tags-visible');
+        mediaObserver?.unobserve(entry.target);
+      }
+    },{threshold:[0,0.18]});
     document.documentElement.classList.add('home-motion');
+    for(const {card,texts} of records){
+      for(const {element} of texts){
+        if(!element.classList.contains('text-reveal-visible'))textObserver.observe(element);
+      }
+      for(const image of card.querySelectorAll('.home-project__shot')){
+        if(image.offsetWidth&&image.offsetHeight&&!image.classList.contains('home-shot-visible'))
+          mediaObserver.observe(image);
+      }
+      const tags=card.querySelector('.home-tags');
+      if(tags&&!tags.classList.contains('home-tags-visible'))mediaObserver.observe(tags);
+    }
     const initiallyVisible=[];
     for(const {card} of records){
       if(card.classList.contains('is-visible'))continue;

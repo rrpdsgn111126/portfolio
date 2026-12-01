@@ -174,15 +174,15 @@ body{overflow-x:clip}
     transition:transform 1230ms cubic-bezier(.22,1,.36,1),opacity 930ms cubic-bezier(.22,1,.36,1);
     transition-delay:calc(var(--reveal-order,0) * 135ms);
   }
-  .home-motion #home-work .home-project.is-visible .text-reveal-line-inner {
+  .home-motion #home-work .text-reveal-visible .text-reveal-line-inner {
     opacity:1;transform:translate3d(0,0,0);
   }
   .home-motion #home-work .home-project__shot:not(.home-shot-visible){opacity:0}
   .home-motion #home-work .home-project__shot.home-shot-visible {
     animation:home-shot-scroll-reveal 1300ms ease-out both;
   }
-  .home-motion #home-work .home-project .home-tags {opacity:0}
-  .home-motion #home-work .home-project.is-visible .home-tags {
+  .home-motion #home-work .home-project .home-tags:not(.home-tags-visible) {opacity:0}
+  .home-motion #home-work .home-project .home-tags.home-tags-visible {
     animation:home-tags-scroll-reveal 1300ms ease-out 360ms both;
   }
 }

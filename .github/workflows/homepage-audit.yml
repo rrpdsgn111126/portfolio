@@ -223,6 +223,12 @@ jobs:
                       assert motion_page.locator('#atlas').evaluate('(e)=>e.classList.contains("is-visible")'),('mobile atlas did not reveal',width)
                       assert motion_page.locator('#atlas-title .text-reveal-line').count()>0,('mobile title reveal missing',width)
                       assert motion_page.locator('#atlas-image-1').evaluate('(e)=>getComputedStyle(e).animationName')=='home-shot-scroll-reveal',('mobile image entrance missing',width)
+                      # The card can exceed viewport height: reveal its text and tags
+                      # only when the respective element enters view, as in Finam.
+                      motion_page.locator('#atlas-description').scroll_into_view_if_needed()
+                      motion_page.wait_for_function("() => document.querySelector('#atlas-description').classList.contains('text-reveal-visible')",timeout=5000)
+                      motion_page.locator('#atlas-tags').scroll_into_view_if_needed()
+                      motion_page.wait_for_function("() => document.querySelector('#atlas-tags').classList.contains('home-tags-visible')",timeout=5000)
                       assert motion_page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('mobile entrance creates horizontal overflow',width)
                       motion_page.screenshot(path=str(out/'homepage-mobile-entrance-390.png'),full_page=True,animations='disabled')
                       motion_ctx.close()
