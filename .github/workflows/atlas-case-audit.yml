@@ -29,6 +29,11 @@ jobs:
       - run: |
           python -m pip install playwright==1.56.0
           python -m playwright install chromium
+      - name: Validate Atlas reveal controller syntax and static assets
+        run: |
+          node --check cases/atlas/scroll-reveal.js
+          node scripts/verify-assets.mjs
+          node scripts/verify-portfolio-structure.mjs
       - name: Start local static server
         run: |
           python -m http.server 4173 --bind 127.0.0.1 >/tmp/atlas-http.log 2>&1 &
@@ -154,9 +159,45 @@ jobs:
                 panel_height=screen_height+2*92
                 assert abs(cards['width']-1440)<2 and abs(cards['height']-panel_height)<3,('full-bleed card media',cards)
                 assert abs(artboard['width']-1268)<2 and abs(artboard['height']-panel_height)<3,('centered card artboard',artboard)
+              # With reduced motion the Finam controller must leave plain text
+              # and screenshots visible, without hidden pending states.
+              assert not page.evaluate("document.documentElement.classList.contains('has-text-reveal')"),('reduced motion text',width)
+              assert not page.locator('.image-reveal-pending').count(),('reduced motion screenshots',width)
               if width in (390,768,1440):
                 page.screenshot(path=str(out/f'atlas-{width}.png'),full_page=True,animations='disabled')
               print('ATLAS_BROWSER_OK',width,flush=True)
+              ctx.close()
+            # Real motion-enabled scroll check (Finam's 1230/930ms line roll and
+            # 1300ms screenshot fade), including the mobile horizontal gallery.
+            for width in (390,1440):
+              ctx=browser.new_context(viewport={'width':width,'height':900},device_scale_factor=1,reduced_motion='no-preference')
+              page=ctx.new_page()
+              js_errors=[]
+              page.on('pageerror',lambda err:js_errors.append(str(err)))
+              page.goto('http://127.0.0.1:4173/cases/atlas/',wait_until='domcontentloaded',timeout=30000)
+              page.wait_for_function("() => document.documentElement.classList.contains('has-text-reveal')",timeout=12000)
+              expected=page.locator('#challenges-title')
+              assert expected.locator('.text-reveal-line-inner').count()>0,('challenge text not split',width)
+              assert page.locator('#identity-title .text-reveal-line-inner').count()>0,('feature text not split',width)
+              assert page.locator('#results-grid .text-reveal-line-inner').count()>0,('results text not split',width)
+              expected.scroll_into_view_if_needed()
+              page.wait_for_function("() => document.querySelector('#challenges-title').classList.contains('text-reveal-visible')",timeout=7000)
+              line=expected.locator('.text-reveal-line-inner').first
+              duration=line.evaluate("(el)=>getComputedStyle(el).transitionDuration")
+              assert duration=='1.23s, 0.93s',('Finam text transition',width,duration)
+              # A single pending artwork has no impact on its opaque media panel.
+              img=page.locator('#kyc-start')
+              img.scroll_into_view_if_needed()
+              page.wait_for_function("() => document.querySelector('#kyc-start').classList.contains('image-scroll-reveal')",timeout=7000)
+              name=img.evaluate("(el)=>getComputedStyle(el).animationName")
+              timing=img.evaluate("(el)=>getComputedStyle(el).animationTimingFunction")
+              duration=img.evaluate("(el)=>getComputedStyle(el).animationDuration")
+              assert (name,timing,duration)==('atlas-image-scroll-reveal','ease-out','1.3s'),('Finam image reveal',width,name,timing,duration)
+              assert page.locator('#hero-artboard .atlas-hero-tile').count()==3
+              assert not js_errors,('Atlas motion JS errors',width,js_errors)
+              assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),('motion caused overflow',width)
+              page.screenshot(path=str(out/f'atlas-motion-{width}.png'),full_page=True,animations='disabled')
+              print('ATLAS_REVEAL_OK',width,flush=True)
               ctx.close()
             browser.close()
           PY

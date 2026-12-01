@@ -144,3 +144,42 @@ body {background:var(--background);color:var(--atlas-ink)}
   .home-symbol:hover {animation:none}
   .atlas-hero-stage {scroll-behavior:auto}
 }
+
+
+/* Canonical Finam entrances; applied only within the Atlas case.
+   Keep the line-by-line text roll separate from the image fade and scale. */
+@media (prefers-reduced-motion: no-preference) {
+  html.has-text-reveal .text-reveal-line {
+    display:block;
+    overflow:hidden;
+  }
+  html.has-text-reveal .text-reveal-line-inner {
+    display:block;
+    white-space:nowrap;
+    opacity:0;
+    transform:translate3d(0,105%,0);
+    transition:transform 1230ms cubic-bezier(.22,1,.36,1),opacity 930ms cubic-bezier(.22,1,.36,1);
+    transition-delay:calc(var(--reveal-order,0) * 135ms);
+  }
+  html.has-text-reveal .text-reveal-visible .text-reveal-line-inner {
+    opacity:1;
+    transform:translate3d(0,0,0);
+  }
+  html.has-text-reveal .text-reveal-ready:not(.text-reveal-visible) .text-reveal-line-inner {
+    transition:none;
+  }
+  #hero-artboard .atlas-hero-tile.image-reveal-pending,
+  .atlas-screen-row img.image-reveal-pending,
+  .atlas-pair-showcase img.image-reveal-pending {
+    opacity:0;
+  }
+  #hero-artboard .atlas-hero-tile.image-scroll-reveal,
+  .atlas-screen-row img.image-scroll-reveal,
+  .atlas-pair-showcase img.image-scroll-reveal {
+    animation:atlas-image-scroll-reveal 1300ms ease-out both;
+  }
+}
+@keyframes atlas-image-scroll-reveal {
+  from {opacity:0;translate:0 30px;scale:.95}
+  to {opacity:1;translate:0 0;scale:1}
+}
