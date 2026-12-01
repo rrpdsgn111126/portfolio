@@ -202,3 +202,62 @@ body{overflow-x:clip}
     transform: translate3d(0, 0, 0);
   }
 }
+
+/* Atlas homepage: selected Figma screens, with equal stepped offsets.
+   Reuse the common homepage screenshot shadow, keeping other cards unchanged. */
+@media (min-width:768px) {
+  #atlas {
+    --atlas-home-screen:clamp(84px,9.6vw,122px);
+    --atlas-home-center:18%;
+    --atlas-home-step:clamp(48px,6vw,80px);
+    --atlas-home-v-step:15px;
+    --atlas-home-reveal-gap:14px;
+  }
+  #atlas .home-project__shot {
+    width:var(--atlas-home-screen);
+    height:auto;
+    aspect-ratio:375/812;
+    max-width:none;
+    border-radius:5px;
+    translate:0 0;
+    transform:translateY(-50%);
+    transition:left 500ms cubic-bezier(.22,.61,.36,1);
+  }
+  #atlas #atlas-image-1 {
+    left:calc(var(--atlas-home-center) - var(--atlas-home-step));
+    top:calc(50% + var(--atlas-home-v-step));
+    z-index:1;
+  }
+  #atlas #atlas-image-2 {
+    left:var(--atlas-home-center);
+    top:50%;
+    z-index:2;
+  }
+  #atlas #atlas-image-3 {
+    left:calc(var(--atlas-home-center) + var(--atlas-home-step));
+    top:calc(50% - var(--atlas-home-v-step));
+    z-index:3;
+  }
+}
+@media (min-width:768px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #atlas:hover #atlas-image-1,
+  #atlas:focus-within #atlas-image-1 {
+    left:calc(var(--atlas-home-center) - var(--atlas-home-screen) - var(--atlas-home-reveal-gap));
+  }
+  #atlas:hover #atlas-image-3,
+  #atlas:focus-within #atlas-image-3 {
+    left:calc(var(--atlas-home-center) + var(--atlas-home-screen) + var(--atlas-home-reveal-gap));
+  }
+}
+@media (max-width:767px) {
+  #atlas .home-project__shot {
+    position:relative;
+    left:0!important;top:0!important;
+    width:100%;max-width:100%;
+    transform:none!important;
+    translate:0 0;
+    border-radius:5px;
+    transition:none!important;
+  }
+  #atlas-image-3 {display:none}
+}

@@ -55,7 +55,7 @@ jobs:
                   page.evaluate('() => document.fonts.ready')
                   assert page.title()=="roman's portfolio"
                   assert page.locator('.home-project').count()==5,('project count',width)
-                  assert page.locator('.home-project__shot').count()==10,('screenshots',width)
+                  assert page.locator('.home-project__shot').count()==11,('screenshots',width)
                   assert page.locator('.home-archive').count()==0
                   assert page.locator('#stforex').count()==0
                   assert page.locator('.home-project__arrow').count()==0
@@ -98,8 +98,8 @@ jobs:
                           '(els) => els.map(e => e.id)')
                       assert order==['atlas','finam','beeline-family','alfaforex','equilibrium'],order
                       for idx,card in enumerate(cards):
-                          assert len(card['images'])==2,('images per card',idx)
-                          first,second=card['images']
+                          assert len(card['images'])==(3 if idx==0 else 2),('images per card',idx)
+                          first,second=card['images'][0],card['images'][-1]
                           assert first['w']>100 and second['w']>100,('image dimensions',idx)
                           if idx%2==0:
                               assert first['x']<second['x'],('left-hand composition',idx)
@@ -107,9 +107,37 @@ jobs:
                           else:
                               assert first['x']>second['x'],('right-hand composition',idx)
                               assert min(img['x'] for img in card['images'])>card['copy']['x']+card['copy']['w'],('image right of text',idx)
+                      # Atlas three-screen composition: equal X and Y increments at rest.
+                      atlas_screens=page.locator('#atlas .home-project__shot')
+                      assert atlas_screens.count()==3
+                      resting=[im.bounding_box() for im in atlas_screens.all()]
+                      dx1=resting[1]['x']-resting[0]['x']
+                      dx2=resting[2]['x']-resting[1]['x']
+                      dy1=resting[0]['y']-resting[1]['y']
+                      dy2=resting[1]['y']-resting[2]['y']
+                      assert abs(dx1-dx2)<1 and abs(dy1-dy2)<1,('atlas equal spacing',resting,dx1,dx2,dy1,dy2)
+                      assert max(x['x']+x['width'] for x in resting)<cards[0]['copy']['x'],('atlas resting text collision',resting)
+                      # Hover needs a motion-enabled context; the page-wide audit
+                      # otherwise uses reduced-motion to avoid animation noise.
+                      hc=browser.new_context(viewport={'width':1440,'height':900},device_scale_factor=1,reduced_motion='no-preference')
+                      hp=hc.new_page()
+                      hp.goto('http://127.0.0.1:4173/',wait_until='networkidle',timeout=30000)
+                      hp.wait_for_timeout(1600)
+                      hp.locator('#atlas').hover()
+                      hp.wait_for_timeout(580)
+                      spread=[im.bounding_box() for im in hp.locator('#atlas .home-project__shot').all()]
+                      gap1=spread[1]['x']-(spread[0]['x']+spread[0]['width'])
+                      gap2=spread[2]['x']-(spread[1]['x']+spread[1]['width'])
+                      assert 12<=gap1<=16 and abs(gap1-gap2)<1,('atlas hover screens not evenly fully visible',spread,gap1,gap2)
+                      copybox=hp.locator('#atlas-copy').bounding_box()
+                      assert max(x['x']+x['width'] for x in spread)<copybox['x'],('atlas hover text collision',spread)
+                      hc.close()
                       print('HOMEPAGE_DOM_GEOMETRY_OK_1440',json.dumps(data),flush=True)
                   if width<=430:
                       assert all(c['rect']['w']<=width-30 for c in data['cards']),(width,data)
+                      assert page.locator('#atlas-image-1').is_visible()
+                      assert not page.locator('#atlas-image-2').is_visible()
+                      assert not page.locator('#atlas-image-3').is_visible()
                   # Normalize scroll before comparing viewport-relative bounding boxes.
                   page.evaluate('window.scrollTo(0,0)')
                   page.wait_for_timeout(120)
@@ -121,7 +149,7 @@ jobs:
                   debug.on('pageerror',lambda error:debug_errors.append(str(error)))
                   debug.goto('http://127.0.0.1:4173/?debug=blocks',wait_until='networkidle',timeout=30000)
                   assert debug.locator('#block-debug-overlay').count()==1,('missing inspector',width)
-                  assert debug.locator('#block-debug-overlay .block-debug-label').count()==45,('wrong block labels',width)
+                  assert debug.locator('#block-debug-overlay .block-debug-label').count()==46,('wrong block labels',width)
                   for selector in ('#home-intro','#home-title','#home-description','#home-work',
                                    '#beeline-family-media','#beeline-family-image-1','#beeline-family-image-2',
                                    '#beeline-family-copy','#beeline-family-title','#beeline-family-description','#beeline-family-tags',
