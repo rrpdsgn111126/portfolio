@@ -9,7 +9,7 @@
   --atlas-muted:#43483f;
   --atlas-surface:#e7f1f2;
   --atlas-shot-width:281px;
-  --atlas-panel-padding:56px;
+  --atlas-panel-padding:92px;
 }
 body {background:var(--background);color:var(--atlas-ink)}
 .site-header {position:fixed;z-index:60;inset:0 auto auto 0;width:0;height:0;pointer-events:none}
@@ -24,7 +24,7 @@ body {background:var(--background);color:var(--atlas-ink)}
 .home-symbol:focus-visible {outline:2px solid var(--atlas-ink);outline-offset:5px;border-radius:6px}
 .atlas-intro {
   display:grid;grid-template-columns:minmax(0,307px) minmax(0,1fr);column-gap:25px;
-  padding-top:72px;min-height:333px;margin-bottom:96px;align-content:start;
+  padding-top:71px;min-height:333px;margin-bottom:96px;align-content:start;
 }
 .atlas-intro h1 {font:700 50px/60px var(--font-heading);letter-spacing:0;text-transform:lowercase}
 .atlas-intro-copy {min-width:0}
@@ -33,33 +33,42 @@ body {background:var(--background);color:var(--atlas-ink)}
 .atlas-hero {height:720px;background:var(--atlas-surface);display:flex;align-items:center;justify-content:center}
 .atlas-hero-stage {width:min(979px,calc(100% - 2 * var(--pad)));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:68px;align-items:center}
 .atlas-hero-tile {
-  width:var(--atlas-shot-width);flex:0 0 var(--atlas-shot-width);aspect-ratio:375/812;min-width:0;position:relative;overflow:hidden;border-radius:0;scroll-snap-align:center;
+  width:var(--atlas-shot-width);flex:0 0 var(--atlas-shot-width);aspect-ratio:375/812;min-width:0;position:relative;overflow:hidden;border-radius:10px;scroll-snap-align:center;
   box-shadow:none;background:#fff;
 }
 .atlas-hero-tile iframe {position:absolute;inset:0;width:100%;height:100%;display:block;border:0;border-radius:inherit}
 .atlas-narrow {width:calc(100% - 212px);max-width:1056px;margin-inline:auto}
 .portfolio-section-title {color:var(--atlas-ink);font-size:18px;line-height:26.1px;margin-bottom:12px;padding:0;text-transform:lowercase}
-.atlas-challenges {padding:120px 0 64px}
-.atlas-challenges .portfolio-section-title {margin-bottom:24px}
+.atlas-challenges {margin-top:var(--section-space);padding:0}
+.atlas-challenges .portfolio-section-title {margin-bottom:26px}
 .atlas-challenges .portfolio-info-card {min-height:168px}
 .atlas-challenges .portfolio-card-grid,.atlas-results .portfolio-card-grid {gap:24px}
 .portfolio-info-card {background:var(--atlas-surface);border-radius:20px;padding:24px}
 .portfolio-info-card h3 {color:var(--atlas-ink);font:700 18px/26.1px var(--font-heading);padding:0;margin:0 0 14px}
 .portfolio-info-card p {color:var(--atlas-muted);font:400 18px/26.1px var(--font-body)}
-.atlas-feature-copy {width:min(516px,100%);margin-bottom:24px}
+.atlas-feature-copy {width:min(516px,100%);margin-bottom:48px}
 .atlas-feature-copy--right {margin-left:auto}
 .atlas-feature-copy--left {margin-right:auto}
 .atlas-feature-copy .portfolio-body {font:400 18px/26.1px var(--font-body);color:var(--atlas-muted)}
-.atlas-feature {margin:0}
-.atlas-identity {padding:96px 0 48px}
-.atlas-money {padding:120px 0 48px}
-.atlas-cards,.atlas-affiliate {padding:120px 0 48px}
+.atlas-feature {margin:var(--section-space) 0 0;padding:0}
 .atlas-panel {--atlas-stage-width:min(1268px,calc(100vw - 2 * var(--pad)));min-height:720px;background:var(--atlas-surface);border-radius:0;isolation:isolate;display:flex;align-items:center;justify-content:center}
 .atlas-screen-row {width:100%;max-width:var(--atlas-stage-width);margin-inline:auto;display:flex;gap:24px;align-items:center;justify-content:safe center;padding:var(--atlas-panel-padding) 0}
 .atlas-panel--money .atlas-screen-row {gap:36px}
 .atlas-screen-row img,.atlas-pair-showcase img {
   display:block;width:var(--atlas-shot-width);max-width:none;flex:0 0 var(--atlas-shot-width);height:auto;aspect-ratio:375/812;
-  object-fit:contain;border-radius:0;box-shadow:none;scroll-snap-align:center;
+  object-fit:contain;border-radius:10px;box-shadow:none;scroll-snap-align:center;
+}
+/* Finam-aligned 10px screenshot corners and section rhythm.
+   Identity verification is 2x2 on desktop/tablet; mobile preserves native screenshot scale. */
+#identity-media .atlas-screen-row {
+  display:grid;
+  width:fit-content;
+  max-width:100%;
+  grid-template-columns:repeat(2,var(--atlas-shot-width));
+  column-gap:40px;
+  row-gap:48px;
+  padding:var(--atlas-panel-padding) 0;
+  justify-content:center;
 }
 /* Uniform 375:812 presentation across animated and static screens. */
 .atlas-panel--money .atlas-screen-row--three {gap:36px}
@@ -69,14 +78,14 @@ body {background:var(--background);color:var(--atlas-ink)}
   margin-inline:auto;padding:var(--atlas-panel-padding) 0;display:flex;
   gap:52px;align-items:center;justify-content:safe center;
 }
-.atlas-pair-showcase img {border-radius:0}
+.atlas-pair-showcase img {border-radius:10px}
 
-.atlas-results {padding:120px 0 80px}
-.atlas-results .atlas-feature-copy {margin-bottom:24px}
+.atlas-results {margin-top:var(--section-space);padding:0 0 179px}
+.atlas-results .atlas-feature-copy {margin-bottom:48px}
 .atlas-results #results-grid {grid-auto-rows:1fr;align-items:stretch}
 .atlas-results .portfolio-info-card {min-height:0;height:100%}
 @media(max-width:1100px) {
-  :root {--pad:40px}
+  :root {--pad:40px;--atlas-panel-padding:72px}
   .atlas-intro {grid-template-columns:240px minmax(0,1fr)}
   .atlas-intro h1,.atlas-intro .portfolio-lead {font-size:clamp(36px,4vw,50px);line-height:1.2}
   .atlas-narrow {width:100%;max-width:none}
@@ -89,7 +98,7 @@ body {background:var(--background);color:var(--atlas-ink)}
   .portfolio-info-card h3,.portfolio-info-card p {font-size:16px}
 }
 @media(max-width:767px) {
-  :root {--pad:6.25vw;--atlas-shot-width:min(70vw,281px);--atlas-panel-padding:30px}
+  :root {--pad:6.25vw;--section-space:96px;--atlas-shot-width:min(70vw,281px);--atlas-panel-padding:32px}
   .home-symbol {top:4.375vw;left:2.5vw;width:7.5vw;height:8.125vw;font-size:8.125vw}
   .atlas-intro {display:flex;flex-direction:column;gap:19px;padding-top:15vw;min-height:0;margin-bottom:48px}
   .atlas-intro h1 {font-size:7.8125vw;line-height:11.25vw}
@@ -102,24 +111,31 @@ body {background:var(--background);color:var(--atlas-ink)}
     scrollbar-width:none;
   }
   .atlas-hero-stage::-webkit-scrollbar {display:none}
-  .atlas-hero-tile {flex:0 0 var(--atlas-shot-width);width:var(--atlas-shot-width);scroll-snap-align:start;border-radius:0;box-shadow:none}
-  .atlas-challenges {padding:96px 0 0}
+  .atlas-hero-tile {flex:0 0 var(--atlas-shot-width);width:var(--atlas-shot-width);scroll-snap-align:start;border-radius:10px;box-shadow:none}
   .atlas-challenges .portfolio-section-title {margin-bottom:3.4375vw}
-  .portfolio-section-title {font-size:5vw;line-height:7.5vw}
+  .portfolio-section-title {font-size:5vw;line-height:7.5vw;padding-bottom:4.0625vw}
+  .atlas-feature-copy .portfolio-section-title {margin-bottom:0}
   .atlas-challenges .portfolio-card-grid,.atlas-results .portfolio-card-grid {gap:4.375vw}
   .portfolio-info-card {padding:var(--pad);border-radius:16px}
   .portfolio-info-card h3 {font-size:5vw;line-height:7.5vw;margin-bottom:4.0625vw}
   .portfolio-info-card p {font-size:5vw;line-height:7.5vw}
-  .atlas-identity,.atlas-money,.atlas-cards,.atlas-affiliate {padding:96px 0 0}
   .atlas-feature-copy {width:100%;margin-bottom:28px}
+  .atlas-results .atlas-feature-copy {margin-bottom:28px}
   .atlas-panel {min-height:0}
   .atlas-screen-row {gap:4vw;padding:var(--atlas-panel-padding) var(--pad);justify-content:flex-start}
   .atlas-panel--money .atlas-screen-row--three {gap:4vw;padding:var(--atlas-panel-padding) var(--pad)}
-  .atlas-screen-row img,.atlas-pair-showcase img {border-radius:0;box-shadow:none}
+  #identity-media .atlas-screen-row {
+    display:flex;
+    width:100%;max-width:none;
+    gap:4vw;
+    justify-content:flex-start;
+    padding:var(--atlas-panel-padding) var(--pad);
+  }
+  .atlas-screen-row img,.atlas-pair-showcase img {border-radius:10px;box-shadow:none}
   .atlas-pair-showcase {width:100%;min-height:0;gap:4vw;padding:var(--atlas-panel-padding) var(--pad);justify-content:flex-start}
   .atlas-results #results-grid {display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
 
-  .atlas-results {padding:96px 0 94px}
+  .atlas-results {padding:0 0 94px}
 }
 @media(prefers-reduced-motion:reduce) {
   .home-symbol:hover {animation:none}
