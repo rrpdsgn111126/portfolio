@@ -100,7 +100,7 @@ body {background:var(--background);color:var(--atlas-ink)}
 @media(max-width:767px) {
   :root {--pad:6.25vw;--section-space:96px;--atlas-shot-width:min(70vw,281px);--atlas-panel-padding:32px}
   .home-symbol {top:4.375vw;left:2.5vw;width:7.5vw;height:8.125vw;font-size:8.125vw}
-  .atlas-intro {display:flex;flex-direction:column;gap:19px;padding-top:15vw;min-height:0;margin-bottom:48px}
+  .atlas-intro {display:flex;flex-direction:column;gap:0;padding-top:15vw;min-height:0;margin-bottom:48px}
   .atlas-intro h1 {font-size:7.8125vw;line-height:11.25vw}
   .atlas-intro .portfolio-lead {font-size:7.8125vw;line-height:11.25vw;margin-bottom:7.5vw}
   .atlas-intro .portfolio-body,.atlas-feature-copy .portfolio-body {font-size:5vw;line-height:7.5vw}
@@ -117,6 +117,8 @@ body {background:var(--background);color:var(--atlas-ink)}
   .atlas-feature-copy .portfolio-section-title {margin-bottom:0}
   .atlas-challenges .portfolio-card-grid,.atlas-results .portfolio-card-grid {gap:4.375vw}
   .portfolio-info-card {padding:var(--pad);border-radius:16px}
+  /* Finam INFO-CARD-INSIGHTS: content drives height; no extra bottom space. */
+  .atlas-challenges .portfolio-info-card {min-height:0}
   .portfolio-info-card h3 {font-size:5vw;line-height:7.5vw;margin-bottom:4.0625vw}
   .portfolio-info-card p {font-size:5vw;line-height:7.5vw}
   .atlas-feature-copy {width:100%;margin-bottom:28px}
@@ -133,7 +135,8 @@ body {background:var(--background);color:var(--atlas-ink)}
   }
   .atlas-screen-row img,.atlas-pair-showcase img {border-radius:10px;box-shadow:none}
   .atlas-pair-showcase {width:100%;min-height:0;gap:4vw;padding:var(--atlas-panel-padding) var(--pad);justify-content:flex-start}
-  .atlas-results #results-grid {display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
+  .atlas-results #results-grid {display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;align-items:start}
+  .atlas-results .portfolio-info-card {height:auto}
 
   .atlas-results {padding:0 0 94px}
 }

@@ -48,7 +48,7 @@ jobs:
           ]
           with sync_playwright() as p:
             browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
-            for width in (375,390,430,768,1280,1440):
+            for width in (320,375,390,430,767,768,1280,1440):
               ctx=browser.new_context(viewport={'width':width,'height':900},device_scale_factor=1,reduced_motion='reduce')
               page=ctx.new_page()
               problems=[]
@@ -71,6 +71,37 @@ jobs:
               for frame_selector,screen_selector in embeds:
                 assert page.locator(frame_selector).get_attribute('src').endswith('embed=1')
                 page.frame_locator(frame_selector).locator(screen_selector).wait_for(state='attached',timeout=20000)
+              if width<=767:
+                # Canonical Finam case intro has no extra gap after the title.
+                heading=page.locator('#case-title').bounding_box()
+                lead=page.locator('#intro-lead').bounding_box()
+                assert abs(lead['y']-heading['y']-heading['height'])<1,(width,'title-to-lead gap',heading,lead)
+                assert page.locator('#case-intro').evaluate('(el)=>getComputedStyle(el).gap')=='0px',(width,'intro gap')
+                assert abs(page.locator('#intro-lead').evaluate('(el)=>parseFloat(getComputedStyle(el).marginBottom)')-width*.075)<1,(width,'lead-to-body gap')
+                # All challenge cards have natural heights and equal internal
+                # top/bottom padding, matching the canonical Finam info cards.
+                for card in page.locator('#challenges-grid .portfolio-info-card').all():
+                  rect=card.bounding_box()
+                  title=card.locator('h3').bounding_box()
+                  desc=card.locator('p').bounding_box()
+                  pad=width*.0625
+                  top=title['y']-rect['y']
+                  bottom=rect['y']+rect['height']-desc['y']-desc['height']
+                  assert abs(top-pad)<1 and abs(bottom-pad)<1,(width,'challenge card padding',card.get_attribute('id'),top,bottom,pad)
+                  assert card.evaluate('(el)=>parseFloat(getComputedStyle(el).minHeight)')==0,(width,'challenge min height')
+                # Mobile Results: each tile sizes from its own text; grid
+                # must not propagate the tallest tile's height to other rows.
+                assert page.locator('#results-grid').evaluate('(el)=>getComputedStyle(el).gridAutoRows')=='auto',(width,'results row height')
+                result_heights=[]
+                for card in page.locator('#results-grid .portfolio-info-card').all():
+                  rect=card.bounding_box()
+                  heading=card.locator('h3').bounding_box()
+                  desc=card.locator('p').bounding_box()
+                  pad=width*.0625
+                  assert abs(heading['y']-rect['y']-pad)<1,(width,'result top padding',card.get_attribute('id'))
+                  assert abs(rect['y']+rect['height']-desc['y']-desc['height']-pad)<1,(width,'result bottom padding',card.get_attribute('id'))
+                  result_heights.append(rect['height'])
+                assert max(result_heights)-min(result_heights)>10,(width,'results forced equal heights',result_heights)
               assert page.locator('#identity-media img').count()==4
               assert page.locator('#money-media img').count()==3
               assert page.locator('#cards-media img').count()==2
