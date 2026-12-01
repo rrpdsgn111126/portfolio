@@ -31,6 +31,8 @@ jobs:
       - run: |
           python -m pip install playwright==1.56.0
           python -m playwright install chromium
+      - name: Check homepage interaction JavaScript syntax
+        run: node --check home-interactions.js && node --check home-intro-reveal.js
       - name: Launch static website
         run: |
           python -m http.server 4173 --bind 127.0.0.1 > /tmp/portfolio-home-http.log 2>&1 &
@@ -44,7 +46,7 @@ jobs:
           out=Path('homepage-audit');out.mkdir(exist_ok=True)
           with sync_playwright() as p:
               browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
-              for width in (375,390,430,1280,1440,1920):
+              for width in (320,360,375,390,412,430,767,1280,1440,1920):
                   # Geometry comparisons must not capture different phases of entrance animation.
                   ctx=browser.new_context(viewport={'width':width,'height':900},device_scale_factor=1,reduced_motion='reduce')
                   page=ctx.new_page()
@@ -131,13 +133,41 @@ jobs:
                       assert 12<=gap1<=16 and abs(gap1-gap2)<1,('atlas hover screens not evenly fully visible',spread,gap1,gap2)
                       copybox=hp.locator('#atlas-copy').bounding_box()
                       assert max(x['x']+x['width'] for x in spread)<copybox['x'],('atlas hover text collision',spread)
+                      assert hp.evaluate('document.documentElement.classList.contains("home-motion")'),('homepage entrance not active',width)
+                      assert hp.locator('#atlas-title .text-reveal-line-inner').count()>0,('heading line reveal absent',width)
+                      assert hp.locator('#atlas-description .text-reveal-line-inner').count()>0,('body line reveal absent',width)
+                      assert hp.locator('#atlas .home-project__shot.home-shot-visible').count()==3,('screen entrances absent',width)
+                      assert hp.locator('#atlas-image-1').evaluate('(e)=>getComputedStyle(e).animationName')=='home-shot-scroll-reveal',('image entrance easing not installed',width)
+                      assert hp.locator('#atlas-tags').evaluate('(e)=>getComputedStyle(e).animationName')=='home-tags-scroll-reveal',('tag entrance absent',width)
                       hc.close()
                       print('HOMEPAGE_DOM_GEOMETRY_OK_1440',json.dumps(data),flush=True)
-                  if width<=430:
+                  if width<=767:
                       assert all(c['rect']['w']<=width-30 for c in data['cards']),(width,data)
                       assert page.locator('#atlas-image-1').is_visible()
                       assert not page.locator('#atlas-image-2').is_visible()
                       assert not page.locator('#atlas-image-3').is_visible()
+                      # Canonical homepage mobile card: consistent 6.25vw padding
+                      # on all four sides, full-width media aligned with text, 28px gaps.
+                      pad=width*.0625
+                      for project in page.locator('#home-work .home-project').all():
+                          card=project.bounding_box()
+                          link=project.locator('.home-project__link').bounding_box()
+                          media=project.locator('.home-project__media').bounding_box()
+                          shot=project.locator('.home-project__shot--first').bounding_box()
+                          copy=project.locator('.home-project__copy').bounding_box()
+                          body=project.locator('.home-project__copy p').bounding_box()
+                          tags=project.locator('.home-tags').bounding_box()
+                          side=media['x']-link['x']
+                          assert abs(side-pad)<1,(width,project.get_attribute('id'),'side',side,pad)
+                          assert abs(media['y']-link['y']-pad)<1,(width,'top padding',project.get_attribute('id'))
+                          assert abs(link['x']+link['width']-media['x']-media['width']-pad)<1,(width,'right padding',project.get_attribute('id'))
+                          assert abs(shot['x']-media['x'])<1 and abs(shot['width']-media['width'])<1,(width,'image aligned',project.get_attribute('id'))
+                          assert abs(copy['x']-media['x'])<1 and abs(copy['width']-media['width'])<1,(width,'text aligned',project.get_attribute('id'))
+                          assert abs(copy['y']-media['y']-media['height']-28)<1,(width,'image to text gap',project.get_attribute('id'))
+                          assert abs(tags['y']-body['y']-body['height']-28)<1,(width,'description to tags gap',project.get_attribute('id'))
+                          assert abs(link['y']+link['height']-tags['y']-tags['height']-pad)<1,(width,'bottom padding',project.get_attribute('id'))
+                      assert not page.evaluate('document.documentElement.classList.contains("home-motion")'),('reduced motion still running',width)
+                      assert page.locator('#atlas-title .text-reveal-line').count()==0,('reduced motion text mutated',width)
                   # Normalize scroll before comparing viewport-relative bounding boxes.
                   page.evaluate('window.scrollTo(0,0)')
                   page.wait_for_timeout(120)
@@ -175,6 +205,18 @@ jobs:
                       debug.wait_for_timeout(120)
                       assert debug.url.endswith('/?debug=blocks'),('inspector navigated unexpectedly',debug.url)
                       assert 'beeline-family-image-1' in debug.locator('#block-debug-toast').inner_text(),('copy feedback missing',width)
+                  if width==390:
+                      motion_ctx=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1,reduced_motion='no-preference',is_mobile=True,has_touch=True)
+                      motion_page=motion_ctx.new_page()
+                      motion_page.goto('http://127.0.0.1:4173/',wait_until='networkidle',timeout=30000)
+                      motion_page.locator('#atlas').scroll_into_view_if_needed()
+                      motion_page.wait_for_timeout(1600)
+                      assert motion_page.locator('#atlas').evaluate('(e)=>e.classList.contains("is-visible")'),('mobile atlas did not reveal',width)
+                      assert motion_page.locator('#atlas-title .text-reveal-line').count()>0,('mobile title reveal missing',width)
+                      assert motion_page.locator('#atlas-image-1').evaluate('(e)=>getComputedStyle(e).animationName')=='home-shot-scroll-reveal',('mobile image entrance missing',width)
+                      assert motion_page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),('mobile entrance creates horizontal overflow',width)
+                      motion_page.screenshot(path=str(out/'homepage-mobile-entrance-390.png'),full_page=True,animations='disabled')
+                      motion_ctx.close()
                   if width in (390,1440):
                       debug.screenshot(path=str(out/f'homepage-debug-{width}.png'),full_page=True,animations='disabled')
                   assert not debug_errors,(width,debug_errors)

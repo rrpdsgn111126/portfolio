@@ -141,7 +141,7 @@ body{overflow-x:clip}
   .home-project:not(:first-child){margin-bottom:4.375vw}
   .home-project:last-child{margin-bottom:0}
   /* One full-width screenshot aligned with the text gutter in every mobile card. */
-  .home-project__link{display:flex;flex-direction:column;height:auto;padding:22px 22px 28px}
+  .home-project__link{display:flex;flex-direction:column;height:auto;padding:var(--pad)}
   .home-project__media{position:relative;inset:auto;height:auto;flex:none;width:100%;margin-bottom:28px}
   .home-project__shot{
     position:relative;left:0!important;top:0!important;
@@ -165,16 +165,39 @@ body{overflow-x:clip}
   .home-project__shot{transition:none!important}
   .home-project:hover .home-project__shot{transform:none!important}
 }
-/* Finam image reveal, applied to complete homepage cards rather than images. */
+/* Finam canonical entrances, scoped to the text, screenshots and tags
+   inside homepage cards; don't move the grey card background. */
 @media (prefers-reduced-motion: no-preference) {
-  .home-motion #home-work .home-project:not(.is-visible){opacity:0}
-  .home-motion #home-work .home-project.is-visible{
-    animation:home-card-scroll-reveal 1300ms ease-out both;
+  .home-motion #home-work .text-reveal-line {display:block;overflow:hidden}
+  .home-motion #home-work .text-reveal-line-inner {
+    display:block;white-space:nowrap;opacity:0;transform:translate3d(0,105%,0);
+    transition:transform 1230ms cubic-bezier(.22,1,.36,1),opacity 930ms cubic-bezier(.22,1,.36,1);
+    transition-delay:calc(var(--reveal-order,0) * 135ms);
+  }
+  .home-motion #home-work .home-project.is-visible .text-reveal-line-inner {
+    opacity:1;transform:translate3d(0,0,0);
+  }
+  .home-motion #home-work .home-project__shot:not(.home-shot-visible){opacity:0}
+  .home-motion #home-work .home-project__shot.home-shot-visible {
+    animation:home-shot-scroll-reveal 1300ms ease-out both;
+  }
+  .home-motion #home-work .home-project .home-tags {opacity:0}
+  .home-motion #home-work .home-project.is-visible .home-tags {
+    animation:home-tags-scroll-reveal 1300ms ease-out 360ms both;
   }
 }
-@keyframes home-card-scroll-reveal{
-  from{opacity:0;translate:0 30px;scale:.95}
-  to{opacity:1;translate:0 0;scale:1}
+@keyframes home-shot-scroll-reveal {
+  from {opacity:0;translate:0 calc(var(--home-shot-reveal-base,var(--home-shot-center-offset,0px)) + 30px);scale:.95}
+  to {opacity:1;translate:0 var(--home-shot-reveal-base,var(--home-shot-center-offset,0px));scale:1}
+}
+@keyframes home-tags-scroll-reveal {
+  from {opacity:0;translate:0 18px}
+  to {opacity:1;translate:0 0}
+}
+/* Atlas uses its own Y centering transform, not the shared pair offset. */
+#atlas .home-project__shot {--home-shot-reveal-base:0px}
+@media(max-width:767px) {
+  .home-project__shot {--home-shot-reveal-base:0px}
 }
 
 /* Finam's line-roll animation, scoped to the homepage intro. */

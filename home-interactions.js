@@ -1,53 +1,130 @@
 (() => {
-  const cards = [...document.querySelectorAll('#home-work .home-project')];
-  if (!cards.length || !('IntersectionObserver' in window)) return;
+  // Adapt Finam's separate text/image entrances to homepage card content.
+  const cards=[...document.querySelectorAll('#home-work .home-project')];
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  if(!cards.length||!('IntersectionObserver' in window)||motion.matches)return;
+  const records=cards.map(card=>({
+    card,
+    texts:[...card.querySelectorAll('.home-project__copy h2,.home-project__copy p')]
+      .filter(element=>!element.childElementCount&&element.textContent.trim())
+      .map(element=>({element,source:element.textContent}))
+  }));
+  let observer=null,resizeTimer=0,initialized=false;
+  const listening=new WeakSet();
 
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (motion.matches) return;
-
-  let observer;
-  const reveal = card => {
-    card.classList.add('is-visible');
-    observer?.unobserve(card);
-  };
-
-  try {
-    observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.18) reveal(entry.target);
-      }
-    }, { threshold: [0, 0.18] });
-
-    document.documentElement.classList.add('home-motion');
-    cards.forEach(card => observer.observe(card));
-  } catch (_) {
-    observer?.disconnect();
+  function restore(){
+    observer?.disconnect();observer=null;
     document.documentElement.classList.remove('home-motion');
-    return;
+    for(const {card,texts} of records){
+      card.classList.remove('is-visible');
+      for(const {element,source} of texts){
+        element.replaceChildren(document.createTextNode(source));
+        element.classList.remove('text-reveal-ready');
+      }
+      card.querySelectorAll('.home-project__shot').forEach(image=>image.classList.remove('home-shot-visible'));
+    }
+    initialized=false;
   }
 
-  // Scroll restoration can place cards in view before the first observer update.
-  const revealVisible = () => {
-    if (motion.matches) return;
-    for (const card of cards) {
-      if (card.classList.contains('is-visible')) continue;
-      const rect = card.getBoundingClientRect();
-      if (!rect.width || !rect.height) continue;
-      const visibleHeight = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0));
-      if (visibleHeight / rect.height >= 0.18) reveal(card);
+  function splitLines(item,orderStart){
+    const {element,source}=item;
+    const tokens=source.match(/\S+\s*|\s+/gu)||[source];
+    const probes=tokens.map(token=>{
+      const span=document.createElement('span');span.textContent=token;return span;
+    });
+    element.replaceChildren(...probes);
+    const lines=[];let lastTop=null;
+    for(let i=0;i<probes.length;i++){
+      const rect=probes[i].getClientRects()[0];
+      const top=rect?rect.top:lastTop;
+      if(lastTop===null||(top!==null&&Math.abs(top-lastTop)>2)){lines.push('');lastTop=top;}
+      lines[lines.length-1]+=tokens[i];
     }
-  };
-  window.addEventListener('pageshow', () => requestAnimationFrame(revealVisible));
-  window.addEventListener('load', () => requestAnimationFrame(revealVisible), { once: true });
+    if(!lines.length){element.textContent=source;return -1;}
+    const fragment=document.createDocumentFragment();
+    lines.forEach((line,index)=>{
+      const outer=document.createElement('span');outer.className='text-reveal-line';
+      const inner=document.createElement('span');inner.className='text-reveal-line-inner';
+      inner.style.setProperty('--reveal-order',orderStart+index);
+      inner.textContent=line;outer.append(inner);fragment.append(outer);
+    });
+    element.replaceChildren(fragment);
+    if(element.textContent!==source){element.textContent=source;return -1;}
+    element.classList.add('text-reveal-ready');
+    return lines.length;
+  }
 
-  // Never leave unrevealed cards hidden if reduced motion is enabled later.
-  const onMotionChange = () => {
-    if (!motion.matches) return;
+  function showImage(img){
+    const finish=()=>img.classList.add('home-shot-visible');
+    if(img.complete&&img.naturalWidth>0){finish();return;}
+    if(listening.has(img))return;
+    listening.add(img);
+    img.addEventListener('load',finish,{once:true});
+    img.addEventListener('error',finish,{once:true});
+  }
+
+  function reveal(card){
+    if(card.classList.contains('is-visible'))return;
+    card.classList.add('is-visible');
+    card.querySelectorAll('.home-project__shot').forEach(showImage);
+    observer?.unobserve(card);
+  }
+
+  function prepare(){
+    if(motion.matches){restore();return;}
     observer?.disconnect();
     document.documentElement.classList.remove('home-motion');
+    for(const {texts} of records){
+      let order=0;
+      for(const item of texts){
+        const n=splitLines(item,order);
+        if(n<0){restore();return;}
+        order+=n+1;
+      }
+    }
+    observer=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(entry.isIntersecting&&entry.intersectionRatio>=0.18)reveal(entry.target);
+      }
+    },{threshold:[0,0.18]});
+    document.documentElement.classList.add('home-motion');
+    const initiallyVisible=[];
+    for(const {card} of records){
+      if(card.classList.contains('is-visible'))continue;
+      const rect=card.getBoundingClientRect();
+      const visible=Math.max(0,Math.min(rect.bottom,innerHeight)-Math.max(rect.top,0));
+      if(rect.height>0&&visible/rect.height>=0.18)initiallyVisible.push(card);
+      else observer.observe(card);
+    }
+    // Establish the hidden first frame before starting Finam's transitions.
+    if(initiallyVisible.length){
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(motion.matches)return;
+        initiallyVisible.forEach(reveal);
+      }));
+    }
+    initialized=true;
+  }
+
+  const recheck=()=>{
+    if(motion.matches||!initialized)return;
+    for(const {card} of records){
+      if(card.classList.contains('is-visible'))continue;
+      const rect=card.getBoundingClientRect();
+      const visible=Math.max(0,Math.min(rect.bottom,innerHeight)-Math.max(rect.top,0));
+      if(rect.height>0&&visible/rect.height>=0.18)reveal(card);
+    }
   };
-  if (motion.addEventListener) motion.addEventListener('change', onMotionChange);
-  else motion.addListener?.(onMotionChange);
+  addEventListener('resize',()=>{
+    if(!initialized||motion.matches)return;
+    clearTimeout(resizeTimer);resizeTimer=setTimeout(prepare,120);
+  },{passive:true});
+  addEventListener('pageshow',()=>requestAnimationFrame(recheck));
+  addEventListener('load',()=>requestAnimationFrame(recheck),{once:true});
+  const onMotion=()=>motion.matches?restore():prepare();
+  if(motion.addEventListener)motion.addEventListener('change',onMotion);
+  else motion.addListener?.(onMotion);
+  (document.fonts?.ready||Promise.resolve()).then(prepare).catch(restore);
 })();
 
 
