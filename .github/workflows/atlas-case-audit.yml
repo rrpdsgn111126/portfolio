@@ -81,8 +81,32 @@ jobs:
                 assert abs(rect['x'])<1.5 and abs(rect['width']-width)<2,(width,'full-bleed panel',selector,rect)
               for selector in ('.atlas-hero-tile','.atlas-screen-row img','.atlas-pair-showcase img'):
                 assert page.locator(selector).evaluate_all('(els)=>els.every(e=>getComputedStyle(e).boxShadow==="none")'),(width,'unexpected image shadow',selector)
-              # Artwork itself remains centered within its original grid width.
-              assert page.locator('#identity-media .atlas-screen-row').evaluate('(el)=>getComputedStyle(el).width')!='auto'
+              # Keep the same reference vertical rhythm as Finam (152px desktop / 96px mobile).
+              section_gap=96 if width<=767 else 152
+              for selector in ('#product-challenges','#identity-verification','#money-movement',
+                               '#virtual-cards','#affiliate-program','#results'):
+                actual=page.locator(selector).evaluate('(el)=>parseFloat(getComputedStyle(el).marginTop)')
+                assert abs(actual-section_gap)<.1,('section spacing',width,selector,actual,section_gap)
+              copy_gap=28 if width<=767 else 48
+              for selector in ('#identity-copy','#money-copy','#cards-copy','#affiliate-copy','#results-copy'):
+                actual=page.locator(selector).evaluate('(el)=>parseFloat(getComputedStyle(el).marginBottom)')
+                assert abs(actual-copy_gap)<.1,('copy-to-media spacing',width,selector,actual,copy_gap)
+              # Exactly 10px radius for all screen surfaces, including animated iframes.
+              for selector in ('.atlas-hero-tile','.atlas-screen-row img','.atlas-pair-showcase img'):
+                radii=page.locator(selector).evaluate_all('(els)=>els.map(el=>parseFloat(getComputedStyle(el).borderTopLeftRadius))')
+                assert radii and all(abs(r-10)<.1 for r in radii),('screenshot corner radius',width,selector,radii)
+              identity=page.locator('#identity-media .atlas-screen-row')
+              images=identity.locator('img')
+              coords=[i.bounding_box() for i in images.all()]
+              if width>=768:
+                assert abs(coords[0]['y']-coords[1]['y'])<2 and abs(coords[2]['y']-coords[3]['y'])<2,('identity rows',width,coords)
+                assert coords[2]['y']>coords[0]['y']+coords[0]['height'],('identity row order',width,coords)
+                assert abs(coords[0]['x']-coords[2]['x'])<2 and abs(coords[1]['x']-coords[3]['x'])<2,('identity columns',width,coords)
+              else:
+                assert identity.evaluate('(el)=>el.scrollWidth>el.clientWidth'),('mobile identity gallery',width)
+              panel_padding=32 if width<=767 else (72 if width<=1100 else 92)
+              actual_padding=page.locator('#cards-media .atlas-pair-showcase').evaluate('(el)=>parseFloat(getComputedStyle(el).paddingTop)')
+              assert abs(actual_padding-panel_padding)<.1,('Finam media padding',width,actual_padding,panel_padding)
               page.locator('main img').evaluate_all("(imgs)=>imgs.forEach(img=>img.loading='eager')")
               page.wait_for_function("() => [...document.querySelectorAll('main img')].every(i=>i.complete&&i.naturalWidth>0)",timeout=20000)
               assert not problems,(width,problems)
@@ -95,8 +119,10 @@ jobs:
                   assert abs(rect['width']-281)<2 and abs(rect['height']-609)<3,('hero tile',rect)
                 cards=page.locator('#cards-media').bounding_box()
                 artboard=page.locator('#cards-media .atlas-pair-showcase').bounding_box()
-                assert abs(cards['width']-1440)<2 and abs(cards['height']-660)<3,('full-bleed card media',cards)
-                assert abs(artboard['width']-680)<2 and abs(artboard['height']-660)<3,('centered card artboard',artboard)
+                screen_height=281*812/375
+                panel_height=screen_height+2*92
+                assert abs(cards['width']-1440)<2 and abs(cards['height']-panel_height)<3,('full-bleed card media',cards)
+                assert abs(artboard['width']-1268)<2 and abs(artboard['height']-panel_height)<3,('centered card artboard',artboard)
               if width in (390,768,1440):
                 page.screenshot(path=str(out/f'atlas-{width}.png'),full_page=True,animations='disabled')
               print('ATLAS_BROWSER_OK',width,flush=True)
