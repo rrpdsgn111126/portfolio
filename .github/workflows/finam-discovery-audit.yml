@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'cases/finam/discovery/**'
+      - 'presentation/**'
       - '.github/workflows/finam-discovery-audit.yml'
   workflow_dispatch:
 permissions:
@@ -20,7 +21,7 @@ jobs:
           node scripts/verify-portfolio-structure.mjs
           node scripts/verify-assets.mjs
           node --check components-carousel.js
-          node --check cases/finam/discovery/deck.js
+          node --check presentation/deck.js
           git diff --check
       - uses: actions/setup-python@v5
         with:
@@ -52,13 +53,17 @@ jobs:
                   response = page.goto('http://127.0.0.1:8765/cases/finam/discovery/', wait_until='networkidle')
                   assert response.status == 200
                   assert page.locator('main section.slide').count() == 12
+                  assert page.locator('link[rel=stylesheet][href^="/shared/"]').count() == 0
+                  assert page.locator('link[rel=stylesheet][href^="/presentation/"]').count() == 4
+                  assert page.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily").startswith('Manrope')
+                  assert page.evaluate("getComputedStyle(document.body).fontFamily").startswith('Inter')
                   assert page.locator('a, nav').count() == 0
                   assert 'noindex' in page.locator('meta[name=robots]').get_attribute('content')
                   assert page.locator('h1').count() == 1
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), w
                   assert page.evaluate("new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size === document.querySelectorAll('[id]').length")
                   assert page.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(21, 19, 26)'
-                  assert page.evaluate("getComputedStyle(document.querySelector('.portfolio-container')).maxWidth") != 'none'
+                  assert page.evaluate("getComputedStyle(document.querySelector('.presentation-container')).maxWidth") != 'none'
                   assert page.locator('.slide.is-current').count() == 1
                   assert page.locator('.deck-count').inner_text() == '01 / 12'
                   assert page.locator('.deck-prev').is_disabled()
@@ -91,6 +96,16 @@ jobs:
                   assert page.locator('.deck-count').inner_text() == '01 / 12'
                   page.emulate_media(reduced_motion='reduce')
                   assert page.locator('.slide.is-current').evaluate("(e) => getComputedStyle(e).transitionDuration") == '0s'
+                  # Inspect every slide for horizontal overflow and active panel dimensions.
+                  for i in range(1, 13):
+                      active = page.locator('.slide.is-current')
+                      assert active.get_attribute('id') == f'discovery-{i}'
+                      assert active.evaluate('(e) => e.scrollWidth <= e.clientWidth + 1'), (w, i)
+                      if w == 1440:
+                          page.screenshot(path=str(shots / f'deck-desktop-{i:02}.png'))
+                      if i < 12:
+                          page.keyboard.press('ArrowDown')
+                          page.wait_for_timeout(60)
                   assert not errors, errors
                   print(f'DISCOVERY_OK width={w}')
                   page.close()

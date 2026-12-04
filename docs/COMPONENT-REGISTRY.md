@@ -1,5 +1,7 @@
 # Portfolio component registry
 
+Scope: standard portfolio cases and homepage, on `portfolio-cases`. Detailed product presentations use `presentation/README.md` and the separate `product-presentations` branch. Do not register presentation components here.
+
 This registry documents **approved implementations**, not idealized values from a Figma screenshot. Before copying any component, inspect its current HTML, final CSS cascade, JS controller (if any), and mobile media-query overrides. Do not alter a reference component unless explicitly requested.
 
 Canonical references:

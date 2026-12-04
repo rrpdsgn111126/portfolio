@@ -1,0 +1,23 @@
+/* Independent presentation design system. Do not import shared/ case CSS.
+   Finam theme values mirror the approved dark case; changes are explicit and local. */
+.presentation {
+  --background:#15131a;
+  --surface:#212228;
+  --primary:#fff;
+  --secondary:#c7c5ce;
+  --muted:#a09daa;
+  --chart:#b9aaf8;
+  --chart-old:#777583;
+  --rule:rgba(255,255,255,.13);
+  --content:1440px;
+  --pad:clamp(24px,5.2vw,80px);
+  --font-heading:'Manrope',Arial,sans-serif;
+  --font-body:'Inter',Arial,sans-serif;
+  --radius:12px;
+  --gap:clamp(14px,2vw,26px);
+  --type-display-size:clamp(44px,6.3vw,96px);
+  --type-heading-size:clamp(32px,4.1vw,64px);
+  --type-body-size:clamp(15px,1.2vw,19px);
+  --deck-controls-height:64px;
+}
+@media(max-width:767px){.presentation{--pad:6.25vw;--type-display-size:clamp(36px,9vw,56px);--type-heading-size:clamp(28px,7.5vw,42px);--gap:16px}}

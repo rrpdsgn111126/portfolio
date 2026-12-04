@@ -1,0 +1,60 @@
+/* Shared visual primitives for research and product presentations */
+.presentation .presentation-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);counter-reset:card}
+.presentation .presentation-card,.presentation .panel,.presentation .compare-row,.presentation .table-wrap{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:clamp(16px,1.7vw,26px);min-width:0}
+.presentation .presentation-card h3,.presentation .panel h3,.presentation .compare-row h3{font:700 clamp(15px,1.35vw,20px)/1.25 var(--font-heading);letter-spacing:-.015em;margin-bottom:10px}
+.presentation .presentation-card p,.presentation .panel p{font-size:clamp(13px,1.1vw,16px);line-height:1.5;color:var(--secondary)}
+.presentation .slide--problem .presentation-card{counter-increment:card;border-top:2px solid var(--chart);min-height:170px}
+.presentation .slide--problem .presentation-card::before{content:"0" counter(card);display:block;font:600 12px/1 var(--font-body);color:var(--chart);margin-bottom:28px}
+.presentation .kpi{border:0;border-radius:0;background:transparent;padding:16px 0;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:7px}
+.presentation .kpi strong{font:800 clamp(30px,4.1vw,66px)/1 var(--font-heading);letter-spacing:-.065em;color:var(--chart);overflow-wrap:anywhere}
+.presentation .kpi h3{font:600 15px/1.35 var(--font-body);letter-spacing:0;margin:0}
+.presentation .kpi p{font:400 12px/1.4 var(--font-body);color:var(--muted)}
+.presentation .two,.presentation .comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.presentation .table-wrap{padding:6px 14px;overflow:auto;max-width:100%;scrollbar-width:thin}
+.presentation .table-wrap:focus-visible{outline:2px solid var(--chart);outline-offset:3px}
+.presentation table{width:100%;border-collapse:collapse;min-width:500px;font:400 clamp(12px,1vw,15px)/1.4 var(--font-body);text-align:left}
+.presentation th,.presentation td{padding:11px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.presentation thead th{font-weight:600;color:var(--chart);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.presentation tbody th{font-weight:500}.presentation td{font-weight:400;color:var(--secondary)}
+.presentation tbody tr:last-child>*{border:0}
+.presentation .slide--targets td:nth-child(3),.presentation .slide--targets td:nth-child(4){color:var(--chart);font-weight:600}
+.presentation .funnel-row{display:grid;grid-template-columns:minmax(150px,1.45fr) minmax(100px,2fr) 90px 76px;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:clamp(12px,1.05vw,15px)}
+.presentation .funnel-row:last-child{border:0}
+.presentation .funnel-row strong,.presentation .funnel-row small{text-align:right}
+.presentation .funnel-row small,.presentation .funnel-head{color:var(--muted);font-size:11px}
+.presentation .track{height:9px;background:rgba(255,255,255,.09);border-radius:2px;overflow:hidden;min-width:0}
+.presentation .fill{height:100%;width:var(--v);background:var(--chart);border-radius:2px}
+.presentation .fill.old{background:var(--chart-old)}
+.presentation .funnel-row .track{height:18px}
+.presentation .bar-row{display:grid;grid-template-columns:91px minmax(0,1fr) 54px;align-items:center;gap:10px;margin-top:10px;font-size:12px}
+.presentation .bar-row strong,.presentation .brand-row strong,.presentation .task-row strong{text-align:right}
+.presentation .comparison .compare-row{padding:15px 18px}
+.presentation .task-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,280px) 72px;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule);font-weight:500}
+.presentation .task-row:last-child{border:0}.presentation .task-row .method{font-weight:400}
+.presentation .dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.presentation .dot{height:19px;border-radius:2px;background:rgba(255,255,255,.09)}.presentation .dot.hit{background:var(--chart)}
+.presentation .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.presentation .flow div{border-top:2px solid var(--chart);background:var(--surface);padding:14px;min-width:0;border-radius:0 0 6px 6px}
+.presentation .flow b{display:block;color:var(--chart);font-size:11px;margin-bottom:10px}.presentation .flow span{font-size:14px;overflow-wrap:anywhere}
+.presentation .audit-pages{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.presentation .page-chip{border:1px solid var(--rule);padding:6px;border-radius:3px;display:grid;gap:4px;min-width:0}
+.presentation .page-chip i{display:block;height:5px;border-radius:1px;background:rgba(255,255,255,.16)}.presentation .page-chip.custom i:first-child{background:var(--chart)}
+.presentation .brand-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,1fr) 50px;gap:14px;align-items:center;padding:11px 0;font-size:14px}
+.presentation .hierarchy{display:grid;gap:10px}
+.presentation .hierarchy div{padding:16px 20px;border:1px solid var(--rule);border-radius:var(--radius)}
+.presentation .hierarchy .two{padding:0;border:0}.presentation .hierarchy b{display:block;color:var(--chart);font-size:11px;margin-bottom:5px}
+.presentation .hierarchy h3{font-size:clamp(16px,1.65vw,23px);letter-spacing:-.02em}
+.presentation .hierarchy p{font-size:13px;color:var(--secondary);margin-top:6px}
+@media(max-width:1100px){.presentation .presentation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.presentation .flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){
+.presentation .two,.presentation .comparison{grid-template-columns:1fr}.presentation .slide--problem .presentation-card{min-height:0}.presentation .slide--problem .presentation-card::before{margin-bottom:14px}
+.presentation .kpi strong{font-size:clamp(29px,8vw,42px)}.presentation .kpi h3{font-size:13px}
+.presentation .presentation-card,.presentation .panel,.presentation .compare-row{padding:16px}.presentation .table-wrap{padding:4px 8px}
+.presentation th,.presentation td{padding:9px 7px}
+.presentation .funnel-row{grid-template-columns:minmax(0,1fr) 76px 55px;gap:6px;font-size:12px}.presentation .funnel-row .track{grid-column:1/-1;grid-row:2;height:10px}.presentation .funnel-head .track-label{display:none}
+.presentation .task-row{grid-template-columns:minmax(0,1fr) 60px;gap:8px;font-size:13px}.presentation .task-row .dots{grid-row:2;grid-column:1/-1}
+.presentation .flow{grid-template-columns:1fr;gap:8px}.presentation .flow div{display:flex;gap:12px;padding:10px 12px}.presentation .flow b{margin:0}
+.presentation .audit-pages{grid-template-columns:repeat(6,1fr)}
+.presentation .brand-row{grid-template-columns:minmax(0,1fr) 48px;gap:6px}.presentation .brand-row .track{grid-column:1/-1;grid-row:2}
+.presentation .bar-row{grid-template-columns:82px minmax(0,1fr) 48px;gap:6px}
+}

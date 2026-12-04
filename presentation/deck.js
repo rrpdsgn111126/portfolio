@@ -55,7 +55,7 @@
     if (i) s.setAttribute('aria-hidden','true');
     else s.classList.add('is-current');
   });
-  document.documentElement.classList.add('discovery-deck');
+  document.documentElement.classList.add('presentation-deck');
   controls.hidden = false;
   update();
   prev.addEventListener('click', () => go(index - 1));
