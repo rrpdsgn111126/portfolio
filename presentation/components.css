@@ -58,3 +58,7 @@
 .presentation .brand-row{grid-template-columns:minmax(0,1fr) 48px;gap:6px}.presentation .brand-row .track{grid-column:1/-1;grid-row:2}
 .presentation .bar-row{grid-template-columns:82px minmax(0,1fr) 48px;gap:6px}
 }
+
+/* Keep narrow-screen grid cells readable without horizontal slide overflow. */
+.presentation .presentation-card,.presentation .panel,.presentation .compare-row,.presentation .hierarchy,.presentation .flow{overflow-wrap:anywhere}
+@media(max-width:480px){.presentation .slide--problem .presentation-grid{grid-template-columns:minmax(0,1fr)}.presentation .slide--problem .presentation-card{padding:16px}.presentation .slide--problem .presentation-card::before{margin-bottom:10px}}
