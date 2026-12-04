@@ -1,0 +1,72 @@
+name: Finam discovery preview audit
+on:
+  push:
+    paths:
+      - 'cases/finam/discovery/**'
+      - '.github/workflows/finam-discovery-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node scripts/verify-portfolio-structure.mjs
+          node scripts/verify-assets.mjs
+          node --check components-carousel.js
+          git diff --check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Check isolated preview at desktop and mobile widths
+        run: |
+          python -m http.server 8765 > /tmp/discovery-server.log 2>&1 &
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          root = Path('.')
+          path = root / 'cases/finam/discovery/index.html'
+          for sitemap in root.rglob('sitemap*.xml'):
+              assert '/cases/finam/discovery/' not in sitemap.read_text()
+          for file in root.rglob('*.html'):
+              if file != path:
+                  assert '/cases/finam/discovery/' not in file.read_text()
+          shots = Path('discovery-screenshots')
+          shots.mkdir()
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for w in (320,390,768,1440):
+                  page = browser.new_page(viewport={'width':w,'height':900})
+                  errors = []
+                  page.on('pageerror', lambda err: errors.append(str(err)))
+                  response = page.goto('http://127.0.0.1:8765/cases/finam/discovery/', wait_until='networkidle')
+                  assert response.status == 200
+                  assert page.locator('main section.slide').count() == 12
+                  assert page.locator('a, nav').count() == 0
+                  assert 'noindex' in page.locator('meta[name=robots]').get_attribute('content')
+                  assert page.locator('h1').count() == 1
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), w
+                  assert page.evaluate("new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size === document.querySelectorAll('[id]').length")
+                  assert page.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(21, 19, 26)'
+                  assert page.evaluate("getComputedStyle(document.querySelector('.portfolio-container')).maxWidth") != 'none'
+                  assert not errors, errors
+                  page.screenshot(path=str(shots / f'discovery-{w}.png'), full_page=True)
+                  print(f'DISCOVERY_OK width={w}')
+                  page.close()
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finam-discovery-screenshots
+          path: discovery-screenshots/
+          if-no-files-found: ignore
