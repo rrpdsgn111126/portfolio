@@ -55,8 +55,8 @@ jobs:
                   assert page.locator('main section.slide').count() == 12
                   assert page.locator('link[rel=stylesheet][href^="/shared/"]').count() == 0
                   assert page.locator('link[rel=stylesheet][href^="/presentation/"]').count() == 4
-                  assert page.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily").startswith('Manrope')
-                  assert page.evaluate("getComputedStyle(document.body).fontFamily").startswith('Inter')
+                  assert page.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily").startswith('Unbounded')
+                  assert page.evaluate("getComputedStyle(document.body).fontFamily").startswith('Poppins')
                   assert page.locator('a, nav').count() == 0
                   assert 'noindex' in page.locator('meta[name=robots]').get_attribute('content')
                   assert page.locator('h1').count() == 1

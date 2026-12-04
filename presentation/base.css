@@ -1,26 +1,55 @@
-/* Presentation-only layout and typography */
-.presentation,.presentation *{box-sizing:border-box}
-body.presentation{margin:0;background:var(--background);color:var(--primary);font:400 var(--type-body-size)/1.5 var(--font-body);font-synthesis:none;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-.presentation h1,.presentation h2,.presentation h3,.presentation p{margin:0}
-.presentation h1,.presentation h2,.presentation h3{font-family:var(--font-heading);font-weight:700;line-height:1.13}
-.presentation-container{width:100%;max-width:calc(var(--content) + 2*var(--pad));margin-inline:auto;padding-inline:var(--pad)}
-.presentation .slide{display:block;padding-block:clamp(48px,7vw,100px);border-bottom:1px solid var(--rule)}
-.presentation .slide-content{display:flex;flex-direction:column;gap:var(--gap)}
-.presentation .slide-content>*{min-width:0;flex-shrink:0}
-.presentation .section-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;border-bottom:1px solid var(--rule);padding-bottom:13px;color:var(--muted);font:600 11px/1.4 var(--font-body);letter-spacing:.075em;text-transform:uppercase}
-.presentation .section-meta span:first-child{color:var(--chart);font-weight:700}
-.presentation .section-meta span:last-child{margin-left:auto}
-.presentation .presentation-display{font-size:var(--type-display-size);font-weight:800;letter-spacing:-.055em;line-height:1.02;max-width:1150px;overflow-wrap:anywhere}
-.presentation .presentation-heading{font-size:var(--type-heading-size);font-weight:800;letter-spacing:-.045em;line-height:1.06;max-width:1180px;overflow-wrap:anywhere}
-.presentation .presentation-body{font-size:var(--type-body-size);color:var(--secondary);line-height:1.5;max-width:1050px}
-.presentation .hero-mark{font:800 clamp(26px,3vw,44px)/1.15 var(--font-heading);letter-spacing:-.05em;color:var(--chart)}
-.presentation .hero-mark span{font:500 13px/1.4 var(--font-body);letter-spacing:0;color:var(--muted);margin-left:8px}
-.presentation .slide--cover .slide-content{position:relative;isolation:isolate}
-.presentation .slide--cover .slide-content::before{content:"";position:absolute;z-index:-1;right:0;top:8%;width:min(35%,460px);aspect-ratio:1;border:1px solid rgba(185,170,248,.25);border-radius:50%;box-shadow:0 0 0 36px rgba(185,170,248,.045),0 0 0 72px rgba(185,170,248,.025);pointer-events:none}
-.presentation .slide--cover .section-meta{margin-bottom:clamp(24px,5vh,60px)}
-.presentation .disclaimer{padding:10px 14px;border-left:2px solid var(--chart);font:400 13px/1.55 var(--font-body);max-width:760px;color:var(--secondary)}
-.presentation .takeaway{border-top:1px solid var(--rule);padding-top:13px;font:600 clamp(16px,1.65vw,24px)/1.4 var(--font-heading);max-width:none;letter-spacing:-.015em}
-.presentation .takeaway span{display:block;font:700 10px/1.4 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--chart);margin-bottom:6px}
-.presentation .method{font:400 12px/1.55 var(--font-body);color:var(--secondary);max-width:1100px}
-.presentation .end{font-size:12px;color:var(--secondary);padding-block:32px}
-@media(max-width:767px){.presentation .section-meta{gap:6px 12px;font-size:10px}.presentation .section-meta span:last-child{margin-left:0;flex-basis:100%}.presentation .slide--cover .slide-content::before{display:none}.presentation .hero-mark span{font-size:11px}.presentation .slide--cover .section-meta{margin-bottom:20px}}
+/* Shared type scale: Finam's approved type metrics, usable by all pages.
+   Load Google Fonts Poppins 400 and Unbounded 400/600/700 in each page head. */
+body {
+  margin:0; background:var(--background); color:var(--primary);
+  font-family:var(--font-body); font-weight:400; font-synthesis:none;
+  text-rendering:optimizeLegibility;
+}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.section-title,.info-card h3,.stat-card strong,
+.presentation-display,.presentation-heading,.presentation-section-title,.presentation-card h3 {
+  font-family:var(--font-heading);font-weight:700;font-style:normal;font-synthesis:none;
+}
+h1,.lead,.stat-card strong,.presentation-display,.presentation-heading {
+  font-size:var(--type-display-size);line-height:1.2;letter-spacing:normal;
+}
+.lead,.presentation-heading {
+  font-family:var(--font-heading);font-weight:400;font-style:normal;
+  font-synthesis:none;margin-bottom:26px;letter-spacing:normal;
+}
+.body-text,.feature-copy p,.results-intro p,.presentation-body {
+  font-size:var(--type-body-size);line-height:1.45;color:var(--secondary);
+}
+.section-title,.presentation-section-title {
+  font-size:var(--type-section-size);line-height:1.45;letter-spacing:normal;
+  text-transform:lowercase;margin-bottom:13px;
+}
+@media(max-width:1100px) {
+  .presentation-display,.presentation-heading {font-size:clamp(36px,4vw,50px)}
+}
+@media(max-width:767px) {
+  .presentation-display {font-size:34px}
+  .presentation-heading {font-size:clamp(28px,7vw,36px);line-height:1.22;margin-bottom:20px}
+  .presentation-body {font-size:16px;line-height:1.52}
+  .presentation-section-title {font-size:18px;line-height:1.45;margin-bottom:12px}
+}
+@media(max-width:375px) {.presentation-heading {font-size:28px}}
+
+/* Shared layout primitives. Current Finam rules retain the same selectors. */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.page-shell,.presentation-stage{overflow-x:clip}
+.wrap,.presentation-container{
+  max-width:calc(var(--content) + var(--pad)*2);width:100%;
+  padding-inline:var(--pad);margin-inline:auto;
+}
+.media-frame,.presentation-media-frame{
+  position:relative;overflow:hidden;background:var(--surface);
+  border-radius:0;isolation:isolate;
+}
+.full-bleed,.presentation-full-bleed{
+  position:relative;width:100vw;max-width:none;left:50%;transform:translateX(-50%);
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

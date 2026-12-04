@@ -11,7 +11,7 @@ Independent from the public portfolio and short visual case pages. Do not import
 | deck.js | Keyboard, mouse-wheel, touch and controls; overflow scrolls inside the current slide |
 
 ## Design language
-Use large Manrope headings, Inter text, tabular numeric labels, flat grid layouts, and restrained lavender highlights against #15131a and #212228. The slide is the primary composition; avoid nesting every element in a card. Use a split headline/chart layout where content warrants it. The Pinterest reference could not be viewed directly; this is an independent business-deck interpretation, not an exact reproduction.
+The approved visual baseline is the Finam slide deck before the Pinterest-inspired restyling (commit 991894ff64fce6cbe2d9527fd16e55571a7fada2). Use Unbounded headings, Poppins body text, the original #15131a / #212228 palette, lavender chart accent, original rounded filled cards and full-width chart/table compositions. The separate library remains independent; do not import shared case styles or reintroduce the rejected Manrope/Inter redesign without explicit approval.
 
 Use body.presentation, .presentation-stage, .slide.presentation-container, .slide-content and .deck-controls. Load the four stylesheets in the order above. Include /presentation/deck.js with defer. New slides must have unique IDs and an h1 or h2; keep visible counts and accessible status in sync with the controller. Keep demo-data labels visible and never substitute made-up research for actual results. Existing Finam deck is /cases/finam/discovery/; do not add public links to it. Keep noindex,nofollow,noarchive. A direct link is not authentication.
 
