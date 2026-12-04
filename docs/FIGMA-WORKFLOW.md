@@ -1,7 +1,5 @@
 # Figma → website workflow
 
-Scope: this workflow is for standard visual portfolio cases. Detailed product presentations use `presentation/AGENTS.md` and the `product-presentations` workstream; do not use this workflow to rewrite presentation content or styles.
-
 This document describes the handoff between **editable design** and **published code**; it does not require both to be changed for every task. Entry points: `FIGMA.md` (design) and `AGENTS.md` (code).
 
 ## Ownership by output

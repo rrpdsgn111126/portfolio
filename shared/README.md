@@ -1,7 +1,5 @@
 # Shared portfolio design layer
 
-Scope: public homepage and standard visual case pages only. Detailed product presentations use the independent `presentation/` layer and `product-presentations` workstream; do not import these files or modify them for presentation styling.
-
 Use the established Finam values as the source of truth for the first shared layer.
 
 | File | Purpose |

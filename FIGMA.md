@@ -1,7 +1,5 @@
 # Portfolio — Figma agent rules
 
-Scope: public portfolio/standard visual cases use `portfolio-cases`; product research presentations use `product-presentations` and `presentation/AGENTS.md`. Do not export or synchronize standard case assets/styles into presentation decks unless explicitly requested.
-
 Repository: https://github.com/rrpdsgn111126/portfolio
 
 Read this file for tasks whose **output is an editable Figma design**. For edits to the website/repository read `AGENTS.md` instead; when both outputs are requested, read both. **Reading the site for reference does not authorize changing code.**
