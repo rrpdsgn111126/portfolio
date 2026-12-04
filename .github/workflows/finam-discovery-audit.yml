@@ -20,6 +20,7 @@ jobs:
           node scripts/verify-portfolio-structure.mjs
           node scripts/verify-assets.mjs
           node --check components-carousel.js
+          node --check cases/finam/discovery/deck.js
           git diff --check
       - uses: actions/setup-python@v5
         with:
@@ -58,8 +59,39 @@ jobs:
                   assert page.evaluate("new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size === document.querySelectorAll('[id]').length")
                   assert page.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(21, 19, 26)'
                   assert page.evaluate("getComputedStyle(document.querySelector('.portfolio-container')).maxWidth") != 'none'
+                  assert page.locator('.slide.is-current').count() == 1
+                  assert page.locator('.deck-count').inner_text() == '01 / 12'
+                  assert page.locator('.deck-prev').is_disabled()
+                  assert page.evaluate("getComputedStyle(document.documentElement).overflowY") == 'hidden'
+                  page.screenshot(path=str(shots / f'discovery-{w}-01.png'))
+                  page.keyboard.press('ArrowDown')
+                  page.wait_for_timeout(500)
+                  assert page.locator('.deck-count').inner_text() == '02 / 12'
+                  page.locator('.deck-next').click()
+                  page.wait_for_timeout(500)
+                  assert page.locator('.slide.is-current').get_attribute('id') == 'discovery-3'
+                  page.screenshot(path=str(shots / f'discovery-{w}-03.png'))
+                  page.keyboard.press('ArrowLeft')
+                  page.wait_for_timeout(500)
+                  assert page.locator('.deck-count').inner_text() == '02 / 12'
+                  active = page.locator('.slide.is-current')
+                  active.evaluate('(e) => e.scrollTop = e.scrollHeight')
+                  page.mouse.move(w//2, 300)
+                  page.mouse.wheel(0, 160)
+                  page.wait_for_timeout(500)
+                  assert page.locator('.deck-count').inner_text() == '03 / 12'
+                  page.keyboard.press('End')
+                  page.wait_for_timeout(500)
+                  assert page.locator('.deck-count').inner_text() == '12 / 12'
+                  assert page.locator('.deck-next').is_disabled()
+                  assert page.locator('.slide[aria-hidden=true]').count() == 11
+                  page.screenshot(path=str(shots / f'discovery-{w}-12.png'))
+                  page.keyboard.press('Home')
+                  page.wait_for_timeout(500)
+                  assert page.locator('.deck-count').inner_text() == '01 / 12'
+                  page.emulate_media(reduced_motion='reduce')
+                  assert page.locator('.slide.is-current').evaluate("(e) => getComputedStyle(e).transitionDuration") == '0s'
                   assert not errors, errors
-                  page.screenshot(path=str(shots / f'discovery-{w}.png'), full_page=True)
                   print(f'DISCOVERY_OK width={w}')
                   page.close()
               browser.close()
