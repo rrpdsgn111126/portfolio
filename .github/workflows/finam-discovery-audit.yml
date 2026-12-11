@@ -51,7 +51,7 @@ jobs:
                   page.on('pageerror', lambda err: errors.append(str(err)))
                   response = page.goto('http://127.0.0.1:8765/cases/finam/discovery/', wait_until='networkidle')
                   assert response.status == 200
-                  assert page.locator('main section.slide').count() == 9
+                  assert page.locator('main section.slide').count() == 17
                   assert page.locator('a, nav').count() == 0
                   assert 'noindex' in page.locator('meta[name=robots]').get_attribute('content')
                   assert page.locator('h1').count() == 1
@@ -60,42 +60,50 @@ jobs:
                   assert page.evaluate("getComputedStyle(document.body).backgroundColor") == 'rgb(21, 19, 26)'
                   assert page.evaluate("getComputedStyle(document.querySelector('.portfolio-container')).maxWidth") != 'none'
                   assert page.locator('.slide.is-current').count() == 1
-                  assert page.locator('.deck-count').inner_text() == '01 / 09'
+                  assert page.locator('.deck-count').inner_text() == '01 / 17'
                   assert page.locator('.deck-prev').is_disabled()
+                  assert page.locator('.work-shot img').count() >= 22
+                  page.wait_for_function("[...document.querySelectorAll('.work-shot img')].every(i => i.complete && i.naturalWidth > 0)")
+                  page.locator('.slide.is-current .work-shot').first.click()
+                  assert page.locator('.work-lightbox').evaluate('(e) => e.open')
+                  page.keyboard.press('ArrowRight')
+                  assert page.locator('.deck-count').inner_text() == '01 / 17'
+                  page.keyboard.press('Escape')
+                  assert not page.locator('.work-lightbox').evaluate('(e) => e.open')
                   assert page.evaluate("getComputedStyle(document.documentElement).overflowY") == 'hidden'
                   page.screenshot(path=str(shots / f'discovery-{w}-01.png'))
                   page.keyboard.press('ArrowDown')
                   page.wait_for_timeout(500)
-                  assert page.locator('.deck-count').inner_text() == '02 / 09'
+                  assert page.locator('.deck-count').inner_text() == '02 / 17'
                   page.locator('.deck-next').click()
                   page.wait_for_timeout(500)
                   assert page.locator('.slide.is-current').get_attribute('id') == 'discovery-3'
                   page.screenshot(path=str(shots / f'discovery-{w}-03.png'))
                   page.keyboard.press('ArrowLeft')
                   page.wait_for_timeout(500)
-                  assert page.locator('.deck-count').inner_text() == '02 / 09'
+                  assert page.locator('.deck-count').inner_text() == '02 / 17'
                   active = page.locator('.slide.is-current')
                   active.evaluate('(e) => e.scrollTop = e.scrollHeight')
                   page.mouse.move(w//2, 300)
                   page.mouse.wheel(0, 160)
                   page.wait_for_timeout(500)
-                  assert page.locator('.deck-count').inner_text() == '03 / 09'
+                  assert page.locator('.deck-count').inner_text() == '03 / 17'
                   page.keyboard.press('End')
                   page.wait_for_timeout(500)
-                  assert page.locator('.deck-count').inner_text() == '09 / 09'
+                  assert page.locator('.deck-count').inner_text() == '17 / 17'
                   assert page.locator('.deck-next').is_disabled()
-                  assert page.locator('.slide[aria-hidden=true]').count() == 8
-                  page.screenshot(path=str(shots / f'discovery-{w}-09.png'))
+                  assert page.locator('.slide[aria-hidden=true]').count() == 16
+                  page.screenshot(path=str(shots / f'discovery-{w}-17.png'))
                   page.keyboard.press('Home')
                   page.wait_for_timeout(500)
-                  assert page.locator('.deck-count').inner_text() == '01 / 09'
+                  assert page.locator('.deck-count').inner_text() == '01 / 17'
                   # Inspect every slide at every tested width, preserving its scrollable content.
-                  for i in range(9):
+                  for i in range(17):
                       active = page.locator('.slide.is-current')
                       assert active.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1"), (w, i)
                       assert active.locator('h1,h2').count() == 1
                       page.screenshot(path=str(shots / f'discovery-{w}-all-{i+1:02}.png'))
-                      if i < 8:
+                      if i < 16:
                           page.locator('.deck-next').click()
                           page.wait_for_timeout(500)
                   page.emulate_media(reduced_motion='reduce')

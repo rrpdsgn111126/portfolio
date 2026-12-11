@@ -61,6 +61,7 @@
   prev.addEventListener('click', () => go(index - 1));
   next.addEventListener('click', () => go(index + 1));
   document.addEventListener('keydown', e => {
+    if (document.querySelector('.work-lightbox[open]')) return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
     if (e.target.closest('input,textarea,select,[contenteditable]')) return;
     if (e.target.closest('.table-wrap') && ['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(e.key)) return;
@@ -98,4 +99,24 @@
     if (dy>0 && start.bottom) go(index+1);
     else if(dy<0 && start.top) go(index-1);
   },{passive:true});
+  const lightbox = document.querySelector('.work-lightbox');
+  if (lightbox) {
+    const image = lightbox.querySelector('img'), title = lightbox.querySelector('#work-lightbox-title'), scroll = lightbox.querySelector('.work-lightbox-scroll');
+    let opener = null;
+    stage.addEventListener('click', e => {
+      const shot = e.target.closest('.work-shot');
+      if (!shot || !slides[index].contains(shot)) return;
+      const source = shot.querySelector('img');
+      opener = shot;
+      title.textContent = source.alt;
+      image.src = source.currentSrc || source.src;
+      image.alt = source.alt;
+      lightbox.showModal();
+      scroll.scrollTop = 0;
+      lightbox.querySelector('.work-lightbox-close').focus();
+    });
+    lightbox.querySelector('.work-lightbox-close').addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('click', e => { if(e.target === lightbox) lightbox.close(); });
+    lightbox.addEventListener('close', () => { if(opener) opener.focus({preventScroll:true}); });
+  }
 })();
