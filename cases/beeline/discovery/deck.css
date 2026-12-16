@@ -101,8 +101,7 @@ html.discovery-deck,html.discovery-deck body{height:100%;overflow:hidden;overscr
 .discovery-deck:not(.deck-tab-focus) .discovery :focus{outline:none}
 }
 
-/* Opening slide only: crop the original desktop screenshot to a 16:10 monitor viewport. */
-#beeline-1 .cover-artwork{position:relative;display:block;width:100%;aspect-ratio:16/10;overflow:hidden;justify-self:end;align-self:end;border-radius:12px;box-shadow:0 0 30px rgba(0,0,0,.25)}
-#beeline-1 .cover-artwork .ui-image{position:absolute;display:block;width:120.24%;max-width:none;height:auto;max-height:none;left:-10.15%;top:-10.46%;object-fit:initial}
-@media screen and (min-width:768px){.discovery-deck #beeline-1 .final-grid{flex:1 0 auto}}
+/* Opening slide: physically cropped image; no clipping wrapper or image transform. */
+#beeline-1 .cover-artwork{display:block;width:100%;max-width:100%;height:auto;max-height:none;justify-self:end;align-self:end;border:0;border-radius:12px;box-shadow:0 0 30px rgba(0,0,0,.25)}
+@media screen and (min-width:768px){.discovery-deck #beeline-1 .final-grid{flex:1 0 auto}.discovery-deck #beeline-1 .cover-artwork{max-width:min(100%,calc((100svh - 64px - 2 * var(--pad) - env(safe-area-inset-bottom,0px)) * 1.6))}}
 @media(max-width:767px){#beeline-1 .cover-artwork{box-shadow:0 0 15px rgba(0,0,0,.25)}}
