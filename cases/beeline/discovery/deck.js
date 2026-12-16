@@ -12,6 +12,11 @@
   let index = 0, busyUntil = 0, leavingTimer;
   let gestureUsed = false, wheelSum = 0, wheelTimer;
   let touch = null;
+  const root = document.documentElement;
+  document.addEventListener('pointerdown', () => root.classList.remove('deck-tab-focus'), true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Tab') root.classList.add('deck-tab-focus');
+  }, true);
   const boundary = (slide, dir) => dir > 0
     ? slide.scrollTop + slide.clientHeight >= slide.scrollHeight - 2
     : slide.scrollTop <= 2;
@@ -24,6 +29,7 @@
   }
   function go(target) {
     if (target < 0 || target >= slides.length || target === index || performance.now() < busyUntil) return false;
+    root.classList.remove('deck-tab-focus');
     const old = slides[index], current = slides[target], dir = Math.sign(target-index);
     const focusedInside = old.contains(document.activeElement);
     clearTimeout(leavingTimer);
