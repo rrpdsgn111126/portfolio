@@ -108,14 +108,15 @@ html.discovery-deck,html.discovery-deck body{height:100%;overflow:hidden;overscr
 @media screen and (min-width:768px){.discovery-deck #beeline-1 .final-grid{flex:1 0 auto}.discovery-deck #beeline-1 .cover-artwork{max-width:min(100%,calc((100svh - 64px - 2 * var(--pad) - env(safe-area-inset-bottom,0px)) * 1.6))}}
 @media(max-width:767px){#beeline-1 .cover-artwork{box-shadow:0 0 15px rgba(0,0,0,.25)}}
 
-/* Beeline first hypothesis slide: restored grey problem cards with overlapping die-cut stickers. */
+/* Beeline first hypothesis slide: equal-height cards, two-line labels and corner stickers. */
 #beeline-4 .hyp-sticker-defs{position:absolute;pointer-events:none;overflow:hidden}
 #beeline-4 .hyp-problem{position:relative;align-self:stretch;display:flex;align-items:flex-start;justify-content:flex-start;min-height:118px;padding:24px;background:#f3f3f1;border-radius:20px;overflow:visible}
-#beeline-4 .hyp-problem h3{position:relative;z-index:1}
-#beeline-4 .hyp-sticker{display:block;position:absolute;right:8px;bottom:-18px;z-index:2;width:clamp(62px,5.8vw,84px);height:auto;aspect-ratio:1;object-fit:contain;filter:url(#beeline-sticker-outline);pointer-events:none;user-select:none}
-#beeline-4 .hyp-sticker--connection{transform:rotate(-12deg)}
-#beeline-4 .hyp-sticker--setup{transform:rotate(9deg)}
-#beeline-4 .hyp-sticker--terms{transform:rotate(-9deg)}
+#beeline-4 .hyp-problem h3{position:relative;z-index:3}
+#beeline-4 .hyp-sticker{display:block;position:absolute;right:-8px;bottom:-8px;z-index:2;width:clamp(72px,7vw,104px);height:auto;aspect-ratio:1;object-fit:contain;filter:url(#beeline-sticker-outline);pointer-events:none;user-select:none}
+#beeline-4 .hyp-sticker--connection{transform:rotate(18deg)}
+#beeline-4 .hyp-sticker--setup{transform:rotate(24deg)}
+#beeline-4 .hyp-sticker--terms{transform:rotate(20deg)}
+@media(min-width:768px){#beeline-4 .hyp-row{align-items:stretch}#beeline-4 .hyp-arrow{align-self:center}#beeline-4 .hyp-pair{align-self:stretch}}
 @media screen and (min-width:768px) and (max-height:950px){.discovery-deck #beeline-4 .hyp-problem{padding:18px}}
-@media screen and (min-width:768px) and (max-width:1023px){#beeline-4 .hyp-problem{min-height:132px;padding:18px}}
-@media(max-width:767px){#beeline-4 .hyp-problem{min-height:106px;padding:var(--pad);border-radius:16px}#beeline-4 .hyp-sticker{width:66px;right:10px;bottom:-14px}}
+@media screen and (min-width:768px) and (max-width:1023px){#beeline-4 .hyp-problem{padding:18px}#beeline-4 .hyp-problem h3{font-size:clamp(13px,1.55vw,16px)}#beeline-4 .hyp-sticker{width:72px}}
+@media(max-width:767px){#beeline-4 .hyp-problem{min-height:106px;padding:var(--pad);border-radius:16px}#beeline-4 .hyp-sticker{width:76px;right:-4px;bottom:-8px}}
