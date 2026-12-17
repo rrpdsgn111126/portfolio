@@ -107,3 +107,13 @@ html.discovery-deck,html.discovery-deck body{height:100%;overflow:hidden;overscr
 #beeline-1 .cover-artwork{display:block;width:100%;max-width:100%;height:auto;max-height:none;justify-self:end;align-self:end;border:0;border-radius:12px;box-shadow:0 0 30px rgba(0,0,0,.25)}
 @media screen and (min-width:768px){.discovery-deck #beeline-1 .final-grid{flex:1 0 auto}.discovery-deck #beeline-1 .cover-artwork{max-width:min(100%,calc((100svh - 64px - 2 * var(--pad) - env(safe-area-inset-bottom,0px)) * 1.6))}}
 @media(max-width:767px){#beeline-1 .cover-artwork{box-shadow:0 0 15px rgba(0,0,0,.25)}}
+
+/* Beeline first hypothesis slide: decorative die-cut stickers, without changing copy or cards. */
+#beeline-4 .hyp-sticker-defs{position:absolute;pointer-events:none;overflow:hidden}
+#beeline-4 .hyp-problem{position:relative;align-self:stretch;display:flex;align-items:center;min-height:112px}
+#beeline-4 .hyp-sticker{display:block;position:absolute;width:clamp(58px,5.4vw,78px);height:auto;aspect-ratio:1;object-fit:contain;filter:url(#beeline-sticker-outline);pointer-events:none;user-select:none}
+#beeline-4 .hyp-sticker--connection{right:6px;top:calc(50% + 13px);transform:rotate(-12deg)}
+#beeline-4 .hyp-sticker--setup{left:2px;top:calc(50% + 13px);transform:rotate(9deg)}
+#beeline-4 .hyp-sticker--terms{right:6px;bottom:calc(50% + 13px);transform:rotate(-9deg)}
+@media(max-width:1199px){#beeline-4 .hyp-problem{gap:12px;min-height:0;justify-content:space-between}#beeline-4 .hyp-sticker{position:static;flex:0 0 56px;width:56px}}
+@media(max-width:767px){#beeline-4 .hyp-problem{min-height:60px}#beeline-4 .hyp-sticker{flex-basis:58px;width:58px}}
