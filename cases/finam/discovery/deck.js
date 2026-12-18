@@ -4,6 +4,7 @@
   const stage = document.querySelector('main');
   const controls = document.querySelector('.deck-controls');
   if (!slides.length || !stage || !controls) return;
+  const first = controls.querySelector('.deck-first');
   const prev = controls.querySelector('.deck-prev');
   const next = controls.querySelector('.deck-next');
   const count = controls.querySelector('.deck-count');
@@ -18,6 +19,7 @@
   function update() {
     count.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
     controls.style.setProperty('--deck-progress', ((index + 1) / slides.length * 100) + '%');
+    first.disabled = index === 0;
     prev.disabled = index === 0;
     next.disabled = index === slides.length - 1;
     live.textContent = 'Слайд ' + (index + 1) + ' из ' + slides.length + '. ' + slides[index].querySelector('h1,h2').textContent;
@@ -26,6 +28,7 @@
     if (target < 0 || target >= slides.length || target === index || performance.now() < busyUntil) return false;
     const old = slides[index], current = slides[target], dir = Math.sign(target-index);
     const focusedInside = old.contains(document.activeElement);
+    const focusedControl = document.activeElement;
     clearTimeout(leavingTimer);
     slides.forEach(s => s.classList.remove('is-leaving'));
     current.style.setProperty('--slide-offset', (dir * 36) + 'px');
@@ -43,7 +46,7 @@
     index = target;
     busyUntil = performance.now() + (reduced.matches ? 0 : 450);
     update();
-    if (focusedInside || document.activeElement === (dir > 0 ? next : prev) && document.activeElement.disabled) {
+    if (focusedInside || ([first, prev, next].includes(focusedControl) && focusedControl.disabled)) {
       current.focus({preventScroll:true});
     }
     leavingTimer = setTimeout(() => old.classList.remove('is-leaving'), reduced.matches ? 0 : 450);
@@ -58,6 +61,7 @@
   document.documentElement.classList.add('discovery-deck');
   controls.hidden = false;
   update();
+  first.addEventListener('click', () => go(0));
   prev.addEventListener('click', () => go(index - 1));
   next.addEventListener('click', () => go(index + 1));
   document.addEventListener('keydown', e => {
