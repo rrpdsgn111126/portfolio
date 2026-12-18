@@ -94,7 +94,7 @@ html.discovery-deck,html.discovery-deck body{height:100%;overflow:hidden;overscr
 }
 }
 @media print{.deck-controls{display:none!important}}
-@media screen and (max-width:374px){.deck-position{gap:8px}.deck-count{font-size:12px}.deck-case-title{font-size:11px}.deck-controls{gap:8px}.deck-button{width:32px;height:32px}}
+@media screen and (max-width:374px){.deck-position{gap:8px}.deck-count{font-size:12px}.deck-case-title{font-size:11px;white-space:normal;min-width:0}.deck-controls{gap:8px}.deck-button{width:32px;height:32px}}
 
 /* Beeline presentation: focus transfer is internal; only explicit Tab navigation needs a visible indicator. */
 @media screen{
