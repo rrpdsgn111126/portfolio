@@ -119,11 +119,11 @@ html.discovery-deck,html.discovery-deck body{height:100%;overflow:hidden;overscr
 /* Keep the three-row hypothesis slide in the presentation viewport, without clipping content. */
 @media screen and (min-width:768px) and (max-height:950px){
   .discovery-deck #beeline-4{
-    --deck-body-size:clamp(15px,min(1.6vw,2.55svh),22px);
+    --deck-body-size:clamp(15px,min(max(17px,1.6vw),2.85svh),22px);
     --deck-body-leading:1.4;
-    --hyp-compact-gap:clamp(8px,1.8svh,18px);
-    --hyp-compact-pad:clamp(9px,1.85svh,18px);
-    padding-block:min(var(--pad),clamp(12px,3.2svh,36px))
+    --hyp-compact-gap:clamp(8px,2.3svh,24px);
+    --hyp-compact-pad:clamp(9px,2.1svh,20px);
+    padding-block:min(var(--pad),clamp(12px,6svh,60px))
   }
   .discovery-deck #beeline-4 .slide-content,.discovery-deck #beeline-4 .hypotheses{gap:var(--hyp-compact-gap)}
   .discovery-deck #beeline-4 :is(.hyp-problem,.hyp-pair){min-height:0;padding:var(--hyp-compact-pad)}
@@ -149,4 +149,12 @@ html.discovery-deck,html.discovery-deck body{height:100%;overflow:hidden;overscr
   .discovery-deck #beeline-4 .hyp-problem{padding:6px 10px}
   .discovery-deck #beeline-4 .hyp-pair{padding:8px 10px;gap:4px}
   .discovery-deck #beeline-4 .hyp-metric{padding-top:4px}
+}
+
+@media screen and (max-width:767px) and (max-height:600px){
+  .discovery-deck #beeline-4{padding-block:6px}
+  .discovery-deck #beeline-4 .hyp-row{gap:2px}
+  .discovery-deck #beeline-4 .hyp-problem{padding:4px 10px}
+  .discovery-deck #beeline-4 .hyp-pair{padding:6px 10px}
+  .discovery-deck #beeline-4 .hyp-metric-icon{width:16px;height:16px;flex-basis:16px}
 }
