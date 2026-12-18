@@ -176,9 +176,16 @@ html.discovery-deck,html.discovery-deck body{height:100%;overflow:hidden;overscr
 .discovery #discovery-2 .panel .context-goal{padding:12px 0 0;margin-top:12px;border-top:1px solid var(--rule);color:var(--primary)}
 .discovery #discovery-2 .panel .context-goal p{font:inherit;color:inherit;margin:0}
 @media screen and (min-width:768px){
-.discovery-deck #discovery-2{padding-block:var(--pad)}
-.discovery-deck #discovery-2 .slide-content{min-height:100%;gap:28px}
-.discovery-deck #discovery-2 .two{margin-top:auto}
+.discovery-deck .slide{padding-block:var(--pad)}
+.discovery-deck .slide-content{min-height:100%;gap:28px}
+.discovery-deck .slide-content > :is(.two,.hypotheses){margin-top:auto}
+@media (max-height:760px){
+.discovery-deck .slide{padding-block:min(var(--pad),clamp(16px,5vh,48px))}
+.discovery-deck .slide-content{gap:clamp(12px,2vh,28px)}
+}
+}
+@media screen and (max-width:767px){
+.discovery-deck .slide-content > :is(.two,.hypotheses){margin-top:auto}
 }
 </style></head><body class="discovery"><main class="portfolio-page-shell"><section class="slide portfolio-container" id="discovery-1" aria-labelledby="discovery-1-title"><div class="slide-content"><div class="final-grid cover-grid"><div class="final-copy cover-copy"><h1 id="discovery-1-title" class="portfolio-display">финам</h1><p class="portfolio-lead">Редизайн продуктовой страницы</p><p class="lead-copy">Продуктовая коммуникация, визуальный язык и масштабируемая система</p></div></div></div></section>
 <section class="slide portfolio-container" id="discovery-2" aria-labelledby="discovery-2-title"><div class="slide-content"><h2 id="discovery-2-title">контекст</h2><p class="lead-copy">Продуктовые страницы знакомят пользователей с инвестиционными предложениями и помогают принять решение об оформлении</p><div class="two"><article class="panel"><strong class="metric-value">2,4%</strong><p class="metric-label">Конверсия в заявку (оценка)</p><div class="hyp-field hyp-metric context-goal"><svg class="hyp-metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><p>Увеличить количество качественных заявок<br>с существующего трафика</p></div></article><article class="panel"><strong class="metric-value">15 дней</strong><p class="metric-label">Медианное время запуска страницы (оценка)</p><div class="hyp-field hyp-metric context-goal"><svg class="hyp-metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><p>Сократить сроки и затраты<br>на производство новых страниц</p></div></article></div></div></section>
